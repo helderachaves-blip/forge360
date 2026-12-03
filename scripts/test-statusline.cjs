@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * forge360 — testes da status line de contexto (STORY-2.3, AC-2..AC-9, AC-12).
+ * forge360 — testes da status line de contexto (STORY-2.3, AC-2..AC-9, AC-12; STORY-2.4 base por modelo).
  * Node stdlib puro. Temporários via fs.mkdtempSync, removidos no fim.
  * Sem o literal do subcomando de push no código (CLAUDE.md).
  * Uso: node scripts/test-statusline.cjs  (exit 0 só se todos os casos passarem)
@@ -16,6 +16,8 @@ const ROOT = path.resolve(__dirname, '..');
 const SCRIPT = path.join(ROOT, 'scripts', 'statusline.cjs');
 const LAUNCHER = path.join(ROOT, 'scripts', 'statusline-launcher.cjs');
 const BASE = fs.mkdtempSync(path.join(os.tmpdir(), 'f360-sl-'));
+const CFG = path.join(BASE, 'cfg-vazio'); // CLAUDE_CONFIG_DIR isolado (sem o settings real)
+fs.mkdirSync(CFG);
 
 const rows = [];
 function check(caso, esperado, obtido, ok) {
@@ -26,7 +28,10 @@ const eq = (caso, esperado, obtido) => check(caso, esperado, obtido, esperado ==
 // O env parte de process.env e remove as variáveis que o usuário pode ter definido.
 function run(alvo, entrada, env = {}) {
   const e = Object.assign({}, process.env);
-  for (const v of ['NO_COLOR', 'FORGE_CONTEXT_WINDOW', 'CLAUDE_CODE_PLUGIN_CACHE_DIR']) delete e[v];
+  for (const v of Object.keys(e)) if (v === 'NO_COLOR' || v === 'FORGE_CONTEXT_WINDOW' || v.startsWith('CLAUDE_CODE_')) delete e[v];
+  e.CLAUDE_CONFIG_DIR = CFG;
+  e.HOME = BASE;
+  e.USERPROFILE = BASE;
   Object.assign(e, env);
   const input = typeof entrada === 'string' ? entrada : JSON.stringify(entrada);
   const t0 = process.hrtime.bigint();
@@ -120,6 +125,22 @@ for (const [nome, entrada, esperado] of neutras) {
   check('AC-7 sem base é verde', VERDE, b.out, b.out.startsWith(VERDE));
   const n = run(SCRIPT, '{}');
   check('AC-7 ctx -- sem ESC', 'sem ESC', n.out, !n.out.includes('\x1b'));
+}
+
+// ── STORY-2.4: base por modelo (model.id + version do payload) ───────────────
+{
+  const com = (id, v, T, extra = {}) => Object.assign({ version: v, model: { id }, context_window: { total_input_tokens: T, context_window_size: 1000000, used_percentage: 14 } }, extra);
+  eq('2.4 opus 5.5 140K => 38% de 367K', 'ctx 38% · 140K/367K\n', semEsc(run(SCRIPT, com('claude-opus-5-5', '2.1.335', 140000)).out));
+  eq('2.4 versão 2.1.330 => base 967K', 'ctx 51% · 500K/967K\n', semEsc(run(SCRIPT, com('claude-opus-5-5', '2.1.330', 500000)).out));
+  eq('2.4 truncamento (floor): 366999 de 367000', 'ctx 99% · 367K/367K\n', semEsc(run(SCRIPT, com('claude-opus-5-5', '2.1.335', 366999)).out));
+  const v = run(SCRIPT, com('claude-opus-5-5', '2.1.335', 350000));
+  check('2.4 350K é vermelho', VERMELHO, v.out, v.out.startsWith(VERMELHO));
+  eq('2.4 modelo 200K (opus 4.6): 100K => 59% de 167K', 'ctx 59% · 100K/167K\n', semEsc(run(SCRIPT, com('claude-opus-4-6', '2.1.335', 100000)).out));
+  eq('2.4 FORGE_CONTEXT_WINDOW vence com model.id', 'ctx 50% · 500K/1M\n', semEsc(run(SCRIPT, com('claude-opus-5-5', '2.1.335', 500000), { FORGE_CONTEXT_WINDOW: '1000000' }).out));
+  eq('2.4 sem model.id: comportamento anterior', 'ctx 62% · 124K/200K\n', semEsc(run(SCRIPT, cw(62, 124000)).out));
+  eq('2.4 model sem id: comportamento anterior', 'ctx 62% · 124K/200K\n', semEsc(run(SCRIPT, Object.assign(cw(62, 124000), { model: { display_name: 'X' } })).out));
+  const e = run(SCRIPT, com('claude-opus-5-5', '2.1.335', 140000), { CLAUDE_CONFIG_DIR: path.join(BASE, 'nao-existe') });
+  check('2.4 settings ausente: exit 0, stderr vazio', '0 / vazio', `${e.code} / ${JSON.stringify(e.err)}`, e.code === 0 && e.err === '' && semEsc(e.out) === 'ctx 38% · 140K/367K\n');
 }
 
 // ── AC-8 / AC-9: lançador ───────────────────────────────────────────────────

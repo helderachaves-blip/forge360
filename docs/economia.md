@@ -1,16 +1,18 @@
 # Economia de Tokens — Doutrina forge360
 
-> **Fonte de preços:** tabela da Anthropic verificada em **2026-07-11**. Revisar a cada mudança de tabela — este arquivo é versionado justamente para nunca virar um TXT congelado.
+> **Fonte de preços:** tabela da Anthropic verificada em **2026-11-03**. Revisar a cada mudança de tabela — este arquivo é versionado justamente para nunca virar um TXT congelado.
 
 ## Preços vigentes (por MTok, input/output)
 
 | Modelo | ID | Contexto | Input | Output | Uso no forge360 |
 |---|---|---|---|---|---|
-| Fable 5 | `claude-fable-5` | 1M | $10,00 | $50,00 | Sob demanda: planejamento/raciocínio longo |
-| Opus 4.8 | `claude-opus-4-8` | 1M | $5,00 | $25,00 | planner, architect |
-| Sonnet 5 | `claude-sonnet-5` | 1M | $3,00 (promo $2,00 até 31/08/2026) | $15,00 (promo $10,00) | builder, reviewer |
-| Haiku 4.5 | `claude-haiku-4-5` | 200K | $1,00 | $5,00 | explorer, shipper |
-| Cache read | — | — | ~0,1× do input | — | automático no Claude Code |
+| Fable 5.2 | `claude-fable-5-2` | 1M | $8,00 | $40,00 | Sob demanda: planejamento/raciocínio longo |
+| Opus 5.5 | `claude-opus-5-5` | 1M | $4,00 | $20,00 | planner, architect |
+| Sonnet 5.5 | `claude-sonnet-5-5` | 1M | $2,00 | $10,00 | builder, reviewer |
+| Haiku 5.5 | `claude-haiku-5-5` | 1M | $0,10 (até 100K tokens no prompt); $0,50 acima | $0,50 (até 100K); $2,50 acima | explorer, shipper |
+| Cache read | — | — | Fable 5.2 e Opus 5.5: $0,20; Sonnet 5.5: $0,10; Haiku 5.5: sem valor informado | — | automático no Claude Code |
+
+> **Janela × ponto de compactação:** o contexto da tabela é a janela do modelo. Com 1M nativo (Fable, Mythos, Opus ≥ 4.7, Sonnet ≥ 5, Haiku ≥ 5.5), o Claude Code ≥ 2.1.334 compacta por volta de 367K (400K menos 33K de reserva), e é essa base que o medidor de contexto usa (D-9). Fonte: code.claude.com/docs/en/model-config, consultada em 2026-12-03.
 
 ## Hierarquia de economia (maior ganho primeiro)
 
@@ -24,13 +26,13 @@
 ### 2. Enviar tokens baratos (cache)
 - O cache é **prefix-match**: qualquer byte alterado no prefixo invalida tudo depois.
 - Não editar CLAUDE.md/settings no meio de uma sessão de trabalho.
-- TTL de 5 min: interações encadeadas dentro da janela pagam ~0,1×; sessões esparsas pagam cheio.
-- Cache hit ≈ 90% de economia no input — a técnica isolada mais eficaz.
+- TTL de 5 min: interações encadeadas dentro da janela pagam só o cache read (tabela acima); sessões esparsas pagam cheio.
+- Cache hit ≈ 95% ou mais de economia no input (Opus 5.5 e Sonnet 5.5: 5% do preço; Fable 5.2: 2,5%) — a técnica isolada mais eficaz.
 
 ### 3. Usar cérebros baratos (roteamento por papel)
 - O frontmatter de cada agente fixa o modelo (ver tabela acima). Regra prática:
   - **haiku** — buscar, listar, executar procedimentos mecânicos (git, glob, grep).
-  - **sonnet** — implementar e revisar código (Sonnet 5 ≈ qualidade Opus em código, a 60% do preço, e promo até ago/2026).
+  - **sonnet** — implementar e revisar código (Sonnet 5.5 ≈ qualidade Opus em código, a 50% do preço do Opus 5.5).
   - **opus** — arquitetura, planejamento, decisões caras de errar.
   - **fable** — só quando o horizonte é realmente longo (migração grande, pesquisa profunda) e explicitamente escolhido.
 - `effort` baixo para subagents de tarefa simples; alto só onde inteligência paga o custo.
@@ -48,7 +50,7 @@
 
 - ❌ Regras idênticas em `.claude/` de pai e filho (paga 2× por sessão, para sempre).
 - ❌ Explorar codebase no contexto principal quando um subagent haiku resolve.
-- ❌ Fable 5 para tarefa que Sonnet 5 resolve (16× o custo de output vs Haiku; 3,3× vs Sonnet).
+- ❌ Fable 5 para tarefa que Sonnet 5 resolve (80× o custo de output vs Haiku 5.5 até 100K tokens, 16× acima disso; 4× vs Sonnet 5.5).
 - ❌ Timestamp/UUID interpolado em prompt de sistema (mata o cache silenciosamente).
 - ❌ JSON verboso onde TSV/CSV serve (ganho real, porém marginal — otimize os itens 1–3 primeiro).
 

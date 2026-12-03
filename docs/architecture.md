@@ -33,7 +33,8 @@ forge360/
 │   ├── hooks.json                 # registro PreToolUse (matcher Bash) + UserPromptSubmit/Stop
 │   ├── push-authority.cjs         # Art. II — bloqueia push fora do shipper (exit 2)
 │   ├── gate-enforcer.cjs          # (v0.2, FR-6) bloqueia push sem gate PASS/CONCERNS
-│   └── context-meter.cjs          # (v0.3, FR-10) avisa a ocupação da janela em 50/75/95%
+│   ├── context-meter.cjs          # (v0.3, FR-10) avisa a ocupação da janela em 50/75/95%
+│   └── _janela.cjs                # (v0.3.2, FR-10) base efetiva da janela (modelo + auto-compact); módulo, não hook
 ├── scripts/
 │   ├── validate.cjs               # (v0.2, FR-5) validador estrutural do plugin
 │   ├── statusline.cjs             # (v0.3.1, FR-10b) status line: ocupação da janela com cor por faixa
@@ -82,6 +83,7 @@ forge360/
 | D-6 | Stories do próprio forge360 em docs/stories/ | dogfooding: o método constrói a si mesmo |
 | D-7 | Medidor de contexto via UserPromptSubmit+Stop, só avisa, estado no tmp do SO | FR-10 / Art. IV; nunca trava trabalho, nada gravado em árvore de projeto (CON-3) |
 | D-8 | Status line de contexto via payload oficial + lançador de caminho estável copiado uma vez | FR-10(b) / Art. IV (zero tokens); `${CLAUDE_PLUGIN_ROOT}` não expande em `statusLine`, e o diretório de cache muda a cada versão; hook `context-meter` mantido (95% fala com o modelo) |
+| D-9 | Base da janela = ponto de compactação (`min(janela do modelo, auto-compact) - 33K`), detectada por família/versão do id em `hooks/_janela.cjs`, compartilhada por hook e status line | FR-10 (STORY-2.4); janela nativa 1M, mas a conversa é compactada ~367K (Claude Code ≥ 2.1.334); sem tabela de ids (versões futuras entram sozinhas); sem rede em hook; lê só `autoCompactWindow`/`modelSettings` do settings do usuário |
 
 ## Fluxo canônico (SDC)
 

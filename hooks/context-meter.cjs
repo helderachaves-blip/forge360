@@ -9,13 +9,19 @@
  *
  * Padrões de hook (architecture.md §Hooks): Node stdlib puro (NFR-1); falha silenciosa
  * (exit 0 e stdout vazio em qualquer erro); rápido (NFR-5, lê só o final do arquivo);
- * estado fora do projeto, em os.tmpdir() (CON-3). Código autocontido (D-L).
+ * estado fora do projeto, em os.tmpdir() (CON-3). Base da janela em _janela.cjs (STORY-2.4).
  */
 'use strict';
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+let janela = null;
+try {
+  janela = require('./_janela.cjs');
+} catch {
+  /* sem o módulo: regra simples anterior (baseSimples), falha silenciosa */
+}
 
 const MARCOS = [50, 75, 95];
 const TRECHO_INICIAL = 256 * 1024;
@@ -51,7 +57,9 @@ function ultimaEntradaValida(texto, inicioDoArquivo) {
     const n = (v) => (typeof v === 'number' && v > 0 ? v : 0);
     const soma =
       n(u.input_tokens) + n(u.cache_read_input_tokens) + n(u.cache_creation_input_tokens) + n(u.output_tokens);
-    if (soma > 0) return { ocupacao: soma, modelo: String((j.message && j.message.model) || '') };
+    if (soma > 0) {
+      return { ocupacao: soma, modelo: String((j.message && j.message.model) || ''), versao: String(j.version || '') };
+    }
   }
   return null;
 }
@@ -73,11 +81,17 @@ function lerTranscript(arquivo) {
   }
 }
 
-function baseDaJanela(ocupacao, modelo, payload) {
+// Base efetiva (STORY-2.4): detecção por modelo e auto-compact em _janela.cjs.
+function baseSimples(ocupacao) {
   const env = process.env.FORGE_CONTEXT_WINDOW;
-  if (env && /^\d+$/.test(env.trim()) && Number(env) > 0) return Number(env); // D-B.1
-  if (/\[1m\]/i.test(modelo) || /\[1m\]/i.test(String((payload && payload.model) || ''))) return 1000000; // D-B.2
-  return ocupacao > 200000 ? 1000000 : 200000; // L-1: heurística provisória
+  if (env && /^\d+$/.test(env.trim()) && Number(env) > 0) return Number(env);
+  return ocupacao > 200000 ? 1000000 : 200000;
+}
+
+function baseDaJanela(medida, payload) {
+  if (!janela) return baseSimples(medida.ocupacao);
+  const doPayload = /\[1m\]/i.test(String((payload && payload.model) || '')) && !/\[1m\]/i.test(medida.modelo);
+  return janela.base({ modelo: medida.modelo + (doPayload ? '[1m]' : ''), versao: medida.versao, ocupacao: medida.ocupacao, env: process.env });
 }
 
 const k = (n) => Math.round(n / 1000) + 'K';
@@ -114,7 +128,7 @@ function main(input) {
   const medida = lerTranscript(payload.transcript_path);
   if (!medida) return sair();
 
-  const base = baseDaJanela(medida.ocupacao, medida.modelo, payload);
+  const base = baseDaJanela(medida, payload);
   const pct = (medida.ocupacao / base) * 100;
 
   const sid = String(payload.session_id || 'sem-sessao').replace(/[^A-Za-z0-9_-]/g, '_');

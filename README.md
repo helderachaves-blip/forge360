@@ -22,12 +22,13 @@ Método enxuto de desenvolvimento orientado a stories para **Claude Code**, empa
 
 O hook `context-meter` avisa uma vez por sessão quando a janela chega a 50%, 75% e 95% (custo zero fora dos marcos). No 95% ele só recomenda fechar a janela (atualizar gestão, commit único, "Suba Git", nova janela); não executa nada.
 
-- Base: `FORGE_CONTEXT_WINDOW` (inteiro, ex.: `1000000`) se definida; senão 1M quando o modelo indicar `[1m]`; senão 200K, passando a 1M se a ocupação exceder 200K (heurística: nas sessões 1M, os avisos de 100K/150K podem vir cedo).
+- Base (automática, STORY-2.4): o ponto em que a conversa será compactada, não a janela cheia. É `min(janela do modelo, janela de auto-compact) - 33K`. A janela do modelo sai do id (1M nativo: Fable/Mythos, Opus ≥ 4.7, Sonnet ≥ 5, Haiku ≥ 5.5; ou sufixo `[1m]`; `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` força 200K). A janela de auto-compact segue a ordem `CLAUDE_CODE_AUTO_COMPACT_WINDOW` → `modelSettings[<modelo>].autoCompactWindow` → `autoCompactWindow` do `settings.json` do usuário → padrão (400K nos modelos 1M com Claude Code ≥ 2.1.334; antes, 1M). Ex.: Opus 5.5 sem ajustes → base 367K. Se a ocupação passar da base, vale a janela total do modelo. Id não reconhecido: 200K, passando a 1M se a ocupação exceder 200K.
+- `FORGE_CONTEXT_WINDOW` (inteiro, ex.: `1000000`), se válida, vence a detecção; só use para forçar uma base. Não é visível ao hook o `--autocompact` da linha de comando nem o auto-compact desligado (aviso cedo, ausente ou tardio nessas sessões).
 - Se a ocupação cair (ex.: `/compact`), os marcos rearmam.
 
 ## Status line de contexto
 
-Opt-in: mostra no rodapé `ctx 62% · 124K/200K` o tempo todo, sem gastar tokens (a status line roda local). Faixas: verde < 50%, amarelo 50–74%, laranja 75–94%, vermelho ≥ 95%. Usa o payload oficial da status line (inclui o tamanho real da janela).
+Opt-in: mostra no rodapé `ctx 62% · 124K/200K` o tempo todo, sem gastar tokens (a status line roda local). Faixas: verde < 50%, amarelo 50–74%, laranja 75–94%, vermelho ≥ 95%. Usa o payload oficial da status line; com `model.id` no payload, a base é a mesma do hook (item acima).
 
 1. Copie **uma vez** o lançador: `scripts/statusline-launcher.cjs` do plugin → `~/.claude/forge360-statusline.cjs`. Ele acha a versão instalada, então sobrevive a updates; só recopie se o próprio lançador mudar.
 2. Em `~/.claude/settings.json`:
@@ -35,7 +36,7 @@ Opt-in: mostra no rodapé `ctx 62% · 124K/200K` o tempo todo, sem gastar tokens
    (barras normais; se o `~` não expandir no Windows, use `C:/Users/<usuário>/.claude/forge360-statusline.cjs`).
 
 - **Com status line própria:** chame o lançador dentro do seu script repassando o stdin, ex. Bash: `input=$(cat); ctx=$(printf '%s' "$input" | node ~/.claude/forge360-statusline.cjs); echo "$minha_parte | $ctx"`. Cada linha impressa vira uma linha da status line.
-- `NO_COLOR` (não vazio) tira as cores; `FORGE_CONTEXT_WINDOW` (inteiro) força a base da janela.
+- `NO_COLOR` (não vazio) tira as cores; `FORGE_CONTEXT_WINDOW` (inteiro) força a base da janela, vencendo a detecção.
 - A status line só aparece em workspace confiável e some com `disableAllHooks: true`.
 
 ## Agentes e roteamento de modelo

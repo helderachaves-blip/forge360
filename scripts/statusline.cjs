@@ -4,7 +4,8 @@
  *
  * Lê o JSON da status line no stdin e imprime uma linha `ctx 62% · 124K/200K`,
  * colorida por faixa (verde < 50, amarelo 50-74, laranja 75-94, vermelho >= 95).
- * Fonte = payload oficial (context_window), sem transcript (D-A). Não consome tokens
+ * Fonte = payload oficial (context_window), sem transcript (D-A); base por model.id via
+ * hooks/_janela.cjs (STORY-2.4), igual à do hook. Não consome tokens
  * e não grava nada (CON-3). Falha silenciosa: exit 0, stderr vazio, nunca lança.
  * Node stdlib puro (NFR-1).
  */
@@ -43,10 +44,21 @@ function render(payload, env) {
     const ov = env.FORGE_CONTEXT_WINDOW;
     const override = ov && /^\d+$/.test(String(ov).trim()) && Number(ov) > 0 ? Number(ov) : 0;
     const tamanho = num(cw.context_window_size) && cw.context_window_size > 0 ? cw.context_window_size : 0;
-    const base = override || tamanho;
 
+    // STORY-2.4: com model.id no payload, a base vem de hooks/_janela.cjs (mesma do hook, AC-10)
+    const modelo = payload.model && typeof payload.model === 'object' && typeof payload.model.id === 'string' ? payload.model.id : '';
+    let base = override || tamanho;
     let pct = null;
-    if (override && tokens > 0) pct = (tokens / override) * 100;
+    let janela = null;
+    try {
+      janela = require('../hooks/_janela.cjs');
+    } catch {
+      /* sem o módulo: usa context_window_size/used_percentage do payload */
+    }
+    if (janela && modelo && tokens > 0) {
+      base = janela.base({ modelo, versao: payload.version, ocupacao: tokens, env });
+      pct = (tokens * 100) / base;
+    } else if (override && tokens > 0) pct = (tokens / override) * 100;
     else if (num(cw.used_percentage)) pct = cw.used_percentage;
     else if (tokens > 0 && tamanho) pct = (tokens / tamanho) * 100;
 
