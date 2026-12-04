@@ -30,13 +30,15 @@ forge360/
 │   ├── economia/SKILL.md          # auditoria de custo de contexto
 │   └── onboarding/SKILL.md        # (v0.2, FR-7) bootstrap de projeto de cliente
 ├── hooks/
-│   ├── hooks.json                 # registro PreToolUse (matcher Bash) + UserPromptSubmit/Stop
-│   ├── push-authority.cjs         # Art. II — bloqueia push fora do shipper (exit 2)
-│   ├── gate-enforcer.cjs          # (v0.2, FR-6) bloqueia push sem gate PASS/CONCERNS
+│   ├── hooks.json                 # registro PreToolUse (matcher Bash|PowerShell) + UserPromptSubmit/Stop
+│   ├── push-authority.cjs         # Art. II — bloqueia push/PR fora do shipper (exit 2)
+│   ├── gate-enforcer.cjs          # (v0.2, FR-6) bloqueia push se a story do HEAD não tem gate PASS/CONCERNS
+│   ├── _shared.cjs                # (v0.4, STORY-2.1) detecção de push/PR, autoridade e override; módulo, não hook
 │   ├── context-meter.cjs          # (v0.3, FR-10) avisa a ocupação da janela em 50/75/95%
 │   └── _janela.cjs                # (v0.3.2, FR-10) base efetiva da janela (modelo + auto-compact); módulo, não hook
 ├── scripts/
 │   ├── validate.cjs               # (v0.2, FR-5) validador estrutural do plugin
+│   ├── test-hooks.cjs             # (v0.4, FR-5) suíte dos hooks de governança (push-authority, gate-enforcer)
 │   ├── statusline.cjs             # (v0.3.1, FR-10b) status line: ocupação da janela com cor por faixa
 │   └── statusline-launcher.cjs    # lançador de caminho estável (copiado 1x p/ ~/.claude)
 ├── templates/
@@ -60,11 +62,11 @@ forge360/
 - Skills orquestram agents via subagent dispatch; nunca executam papel de outro agente no contexto principal.
 
 ### Hooks (governança determinística)
-- `hooks.json` registra `PreToolUse` (governança de push, matcher `Bash`) e `UserPromptSubmit`/`Stop` (medidor de contexto). Cada hook de governança: lê JSON do stdin, decide, `exit 0` (permite) ou `exit 2` + stderr (bloqueia com mensagem ao agente).
+- `hooks.json` registra `PreToolUse` (governança de push, matcher `Bash|PowerShell`) e `UserPromptSubmit`/`Stop` (medidor de contexto). Cada hook de governança: lê JSON do stdin, decide, `exit 0` (permite) ou `exit 2` + stderr (bloqueia com mensagem ao agente).
 - **Padrões obrigatórios:** Node stdlib puro (NFR-1); tolerante a payload ilegível (permite em caso de dúvida de parse — hook nunca pode travar trabalho legítimo não-relacionado); rápido no caminho feliz (NFR-5).
 - Medidor de contexto (`context-meter.cjs`): só avisa, nunca bloqueia (sem exit 2/decision/continue:false); no `Stop` emite só `systemMessage`; estado dos marcos em `os.tmpdir()/forge360-context-meter/<session_id>.json`; falha = exit 0 e stdout vazio.
 - Status line (`scripts/statusline.cjs`): não é hook; opt-in via `settings.json` do usuário + lançador estável (`statusline-launcher.cjs`, copiado uma vez). Lê o payload da status line, não grava estado, falha = stdout vazio e exit 0.
-- Autoridade de push: sinal = prefixo `FORGE_ACTIVE_AGENT=shipper` no comando (mesmo padrão do hook AIOX que o Helder já usa com `AIOX_ACTIVE_AGENT=devops`).
+- Autoridade de push: sinal = `agent_type` do payload PreToolUse igual a `forge360:shipper` (D-10). Prefixo `FORGE_ACTIVE_AGENT` no comando e variável de ambiente não autorizam. Sessão principal e outros agentes ficam bloqueados.
 
 ### Validador estrutural (`scripts/validate.cjs`, FR-5)
 - Roda local (`node scripts/validate.cjs`) e futuramente em CI.
@@ -79,11 +81,12 @@ forge360/
 | D-2 | 6 agentes (não 10) | papel fundido onde a fronteira era artificial; handoff é custo |
 | D-3 | Zero deps npm | instalação instantânea, sem supply chain, hooks auditáveis |
 | D-4 | Claude Code only | portabilidade multi-IDE era o maior peso morto do AIOX |
-| D-5 | Sinal de autoridade via prefixo env no comando | compatível com o hábito já treinado do usuário (AIOX_ACTIVE_AGENT) |
+| D-5 | ~~Sinal de autoridade via prefixo env no comando~~ (superada pela D-10) | compatível com o hábito já treinado do usuário (AIOX_ACTIVE_AGENT); mas forjável por qualquer agente |
 | D-6 | Stories do próprio forge360 em docs/stories/ | dogfooding: o método constrói a si mesmo |
 | D-7 | Medidor de contexto via UserPromptSubmit+Stop, só avisa, estado no tmp do SO | FR-10 / Art. IV; nunca trava trabalho, nada gravado em árvore de projeto (CON-3) |
 | D-8 | Status line de contexto via payload oficial + lançador de caminho estável copiado uma vez | FR-10(b) / Art. IV (zero tokens); `${CLAUDE_PLUGIN_ROOT}` não expande em `statusLine`, e o diretório de cache muda a cada versão; hook `context-meter` mantido (95% fala com o modelo) |
 | D-9 | Base da janela = ponto de compactação (`min(janela do modelo, auto-compact) - 33K`), detectada por família/versão do id em `hooks/_janela.cjs`, compartilhada por hook e status line | FR-10 (STORY-2.4); janela nativa 1M, mas a conversa é compactada ~367K (Claude Code ≥ 2.1.334); sem tabela de ids (versões futuras entram sozinhas); sem rede em hook; lê só `autoCompactWindow`/`modelSettings` do settings do usuário |
+| D-10 | Autoridade de push = `agent_type` do payload (`forge360:shipper`); gate valida a story `[STORY-x.y]` do HEAD, com exceção só-documentação; detecção compartilhada em `hooks/_shared.cjs` | STORY-2.1 / Art. II e III: o prefixo no texto do comando era forjável por qualquer agente e o gate liberava com qualquer story antiga aprovada. Supera a D-5. Payload real observado na T-1 (Claude Code 2.1.336). Risco residual: alias do git, indireção por variável, script em arquivo e HTTP direto à API (guard-rail de texto, não sandbox) |
 
 ## Fluxo canônico (SDC)
 

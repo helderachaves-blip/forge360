@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 /**
- * forge360 — Constituição Art. II: Autoridade de Push
- * Bloqueia `git push` e `gh pr create/merge` fora do agente shipper.
- * O shipper sinaliza autoridade prefixando o comando com FORGE_ACTIVE_AGENT=shipper.
+ * forge360 — Constituição Art. II: Autoridade de Push (FR-4 / CON-1 / STORY-2.1)
+ * Bloqueia push e criação/merge de PR (git, gh pr, gh api) fora do agente shipper.
+ * A autoridade vem do campo `agent_type` do payload (D-A), não do texto do comando:
+ * o prefixo FORGE_ACTIVE_AGENT=shipper e a variável de ambiente não autorizam (D-B).
  */
+'use strict';
+
+const path = require('path');
+const { detectar, ehShipper } = require(path.join(__dirname, '_shared.cjs'));
+
 let input = '';
 process.stdin.on('data', (c) => (input += c));
 process.stdin.on('end', () => {
@@ -11,24 +17,17 @@ process.stdin.on('end', () => {
   try {
     data = JSON.parse(input);
   } catch {
-    process.exit(0); // sem payload legível, não bloqueia
+    process.exit(0); // AC-14: sem payload legível, não bloqueia
   }
 
-  const cmd = (data.tool_input && data.tool_input.command) || '';
+  const cmd = (data && data.tool_input && data.tool_input.command) || '';
 
-  const isPush = /\bgit\s+([\w-]+\s+)*push\b/.test(cmd);
-  const isPr = /\bgh\s+pr\s+(create|merge)\b/.test(cmd);
-  if (!isPush && !isPr) process.exit(0);
-
-  const authorized =
-    /(^|\s|;|&&)FORGE_ACTIVE_AGENT=shipper(\s|;|&&)/.test(cmd) ||
-    process.env.FORGE_ACTIVE_AGENT === 'shipper';
-
-  if (authorized) process.exit(0);
+  if (!detectar(cmd).tipo) process.exit(0); // AC-6: caminho feliz sai na hora (NFR-5)
+  if (ehShipper(data)) process.exit(0); // AC-2
 
   console.error(
-    '[forge360] BLOQUEADO (Constituição Art. II): git push / gh pr é exclusivo do agente shipper.\n' +
-      'Delegue ao shipper, que executa com o prefixo FORGE_ACTIVE_AGENT=shipper.'
+    '[forge360] BLOQUEADO (Constituição Art. II): push e PR (git push, gh pr create/merge, gh api) são exclusivos do agente shipper.\n' +
+      'Delegue ao agente forge360:shipper. O prefixo FORGE_ACTIVE_AGENT=shipper e a variável de ambiente não autorizam.'
   );
   process.exit(2); // exit 2 = bloqueia a ferramenta e devolve o stderr ao agente
 });

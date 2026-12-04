@@ -16,7 +16,7 @@ Entregar ao remoto o que passou no gate, e reportar a sincronia — sem gravar s
 1. **Pré-condição:** gate do reviewer = PASS ou CONCERNS registrado. FAIL não embarca.
 2. **Verifique o working tree:** `git status` limpo ou só com o que será commitado.
 3. **Commit único** (se ainda não commitado): código + arquivos de gestão juntos, Conventional Commits com ID da story.
-4. **Push** da branch atual. Defina a variável de autoridade exigida pelo hook: `FORGE_ACTIVE_AGENT=shipper`.
+4. **Push** da branch atual. A autoridade vem da sua identidade de agente (`forge360:shipper`), que o hook lê do payload; não use prefixo nem variável de ambiente, que não têm efeito.
 5. **Verificar e reportar (não gravar):**
    ```bash
    git fetch

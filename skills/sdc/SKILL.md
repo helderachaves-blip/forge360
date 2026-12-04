@@ -15,7 +15,7 @@ Fluxo canônico do forge360: `story → build → gate → ship`.
    - FAIL → volte ao passo 2 com os defeitos (máx. 3 ciclos; depois escale ao humano).
    - CONCERNS → confirme com o usuário antes de seguir.
 4. **Gestão:** atualize `PLANO_DE_ACAO.md` e `ROADMAP.md` do projeto (entrega vira ✅). **Nunca escreva hash/status de push** (Constituição Art. VI). Essas edições entram no mesmo commit da entrega.
-5. **Ship:** com autorização do usuário para push, despache o agente `shipper` (sequência canônica dele: commit único se pendente → push com `FORGE_ACTIVE_AGENT=shipper` → `git fetch` + ahead/behind → **reportar** no chat).
+5. **Ship:** com autorização do usuário para push, despache o agente `shipper` (sequência canônica dele: commit único se pendente → push (autoridade pela identidade do agente) → `git fetch` + ahead/behind → **reportar** no chat).
 6. **Encerramento:** story vira `Done`; reporte hash e sincronia (lidos do git, nunca gravados).
 
 ## Regras

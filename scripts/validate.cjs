@@ -183,6 +183,19 @@ function verificarHooks() {
       falha(`${relHook} (node --check)`, msg);
     }
   }
+
+  // STORY-2.1 AC-16: .cjs de hooks/ não registrados (módulos como _shared.cjs, _janela.cjs): só sintaxe.
+  const hooksDir = path.join(ROOT, 'hooks');
+  const regs = new Set([...referenciados].map((r) => path.basename(r)));
+  for (const nome of fs.readdirSync(hooksDir).filter((f) => f.endsWith('.cjs') && !regs.has(f))) {
+    try {
+      execFileSync(process.execPath, ['--check', path.join(hooksDir, nome)], { stdio: 'pipe' });
+      ok(`hooks/${nome} (node --check, módulo)`);
+    } catch (e) {
+      const msg = (e.stderr && e.stderr.toString().trim().split('\n').slice(-1)[0]) || e.message;
+      falha(`hooks/${nome} (node --check, módulo)`, msg);
+    }
+  }
 }
 
 // ── STORY-2.3 AC-10: scripts da status line (existência + sintaxe) ──────────

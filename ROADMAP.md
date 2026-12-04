@@ -24,18 +24,20 @@
 | 2026-12-03 | **STORY-2.4** criada e validada (Ready, 9/10): base do medidor pelo modelo e pelo ponto de auto-compact (~367K nos modelos de 1M) |
 | 2026-12-03 | **STORY-2.5** criada e validada (Ready, 8/10) e FR-11 no PRD: início de sessão enxuto, com medição do custo inicial das sessões |
 | 2026-12-03 | **STORY-2.4** entregue (gate PASS): `hooks/_janela.cjs` detecta a janela pelo modelo e o ponto de auto-compact, usado pelo hook e pela status line; tabela de modelos de `docs/economia.md` atualizada; plugin 0.3.2 |
+| 2026-12-03 | **STORY-2.1** entregue (gate PASS na 3ª rodada): push só pela identidade real do shipper (`agent_type`), em Bash e PowerShell; gate pela story do último commit, com exceção para envio só de documentação; suíte `scripts/test-hooks.cjs` (151 casos); plugin 0.4.0 |
 
 ## 🔲 Pendente
 
 | Prioridade | Item | Dependências |
 |---|---|---|
-| 0 | Implementar STORY-2.1 (endurecimento da governança) | aprovação do Helder das decisões D-A..D-E |
+| 0 | Validar a 0.4.0 em uso real: entrega feita pelo `shipper`, sem o prefixo | próxima janela |
 | 0 | Verificar canais de saída do context-meter em sessão real + revisitar lacunas L-1..L-4 da STORY-2.2 | próxima janela |
 | 0 | T-9 da STORY-2.3: ativar e conferir a status line no rodapé (cores, laranja) | Helder, manual |
-| 0 | T-6 da STORY-2.4: instalar a 0.3.2 e remover o ajuste manual `FORGE_CONTEXT_WINDOW` | Helder, manual |
+| 0 | Conferir em sessão nova o aviso do medidor sobre ~367K (STORY-2.4) | Helder, manual |
 | 0 | Implementar STORY-2.5 (início de sessão enxuto) | — |
+| 1 | Desativar o forge360 nos projetos AIOX (PDCA-MASP, aiox-core): o `@devops` é barrado pela trava de push | Helder |
 | 1 | Enxugar a gestão dos projetos acima do limite (Persona 360, Vitrio, NorthStar; o plano do CONSULTORIA_360 já foi reduzido) | confirmação por projeto |
-| 1 | Piloto do fluxo SDC (FR-9, v0.3) em projeto de cliente | STORY-2.1 |
+| 1 | Piloto do fluxo SDC (FR-9, v0.3) em projeto de cliente | validação da 0.4.0 |
 | 3 | Piloto da skill /economia em projeto real | — |
 | 4 | Repositório remoto e versionamento de releases | decisão do Helder |
 | 5 | Templates de gestão aplicados a novo projeto de cliente | piloto ok |

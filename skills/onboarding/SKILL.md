@@ -58,7 +58,7 @@ Specs técnicas (stories) ficam em `docs/stories/` — não são gestão.
 1. Demanda vira story validada: `/story` (use `/spec` antes se for grande/ambígua).
 2. Ciclo completo da story: `/sdc` (planner → builder → reviewer → shipper).
 3. Gate de qualidade avulso: `/gate` (agente reviewer, veredito PASS/CONCERNS/FAIL).
-4. **Push é exclusivo do shipper** (Constituição Art. II), sinalizado por `FORGE_ACTIVE_AGENT=shipper`.
+4. **Push é exclusivo do shipper** (Constituição Art. II), reconhecido pelo hook pela identidade do agente (`agent_type`), não por texto no comando.
 
 ## Regras
 

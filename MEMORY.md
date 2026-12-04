@@ -23,7 +23,7 @@ Plugin nativo do Claude Code com o método de desenvolvimento da CONSULTORIA 360
 - **5 skills:** story, gate, sdc, spec, economia.
 - **Medidor de contexto (FR-10):** hook `context-meter` em UserPromptSubmit+Stop alerta 50/75/95% da janela; base = ponto de auto-compact pelo modelo e configuração (`hooks/_janela.cjs`, ~367K nos modelos de 1M), override `FORGE_CONTEXT_WINDOW`; estado em `os.tmpdir()/forge360-context-meter/`.
 - **Instalação real:** o Claude Code roda a cópia em cache (`~/.claude/plugins/cache/forge360/forge360/<versão>`). Mudança só chega aos projetos após subir `version` no plugin.json + `claude plugin marketplace update forge360` + `claude plugin update forge360@forge360` + nova sessão.
-- **Governança:** hook PreToolUse bloqueia `git push`/`gh pr` sem `FORGE_ACTIVE_AGENT=shipper`.
+- **Governança:** hook PreToolUse bloqueia `git push`/`gh pr` fora do agente `forge360:shipper` (autoridade pelo `agent_type` do payload; prefixo/variável de ambiente não autorizam).
 - **Constituição:** 6 artigos (constitution.md). Art. IV = Economia por Design; Art. VI = Modelo 1.
 
 ## Decisões permanentes
