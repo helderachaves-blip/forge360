@@ -14,6 +14,7 @@ Liste tudo que carrega em TODA sessão do projeto:
 1. `CLAUDE.md` global (`~/.claude/CLAUDE.md`), do projeto e de diretórios pais.
 2. `.claude/rules/*.md` do projeto **e de todos os diretórios pais** — regras sem frontmatter `paths:` carregam sempre.
 3. `MEMORY.md` da memória automática.
+4. **Arquivos de gestão** da raiz do projeto (`PLANO_DE_ACAO.md`, `MEMORY.md`, `ROADMAP.md`): são lidos no início da sessão (o `ROADMAP.md` só sob demanda). Liste os 3 com o tamanho e marque **plano ou memória acima de 8 KB**.
 
 Para cada arquivo: tamanho em bytes e estimativa de tokens (≈ bytes/4 para pt/en; refine com `wc -c`). Some o total.
 
@@ -35,6 +36,11 @@ Emita tabela-resumo:
 
 | Item | Situação | Custo estimado/sessão | Correção |
 |---|---|---|---|
+
+Inclua no relatório:
+
+- **Gestão acima do limite:** para cada plano/memória > 8 KB, liste os títulos (`^#`) e sugira quais seções mover para `docs/historico/` (mover, nunca apagar; sempre com confirmação). O ROADMAP não tem limite.
+- **Servidores MCP:** peça ao usuário para conferir em `/context` o peso dos servidores MCP e dos nomes de ferramentas. Aponte os que o projeto não usa, como candidatos a desligar. Nunca desligue automaticamente.
 
 E um plano de correção priorizado pelo ganho. **Peça confirmação do usuário antes de aplicar qualquer remoção** — especialmente em `.claude/` de diretórios pais compartilhados.
 

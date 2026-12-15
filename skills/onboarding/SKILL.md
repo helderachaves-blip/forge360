@@ -43,13 +43,10 @@ Projeto da CONSULTORIA 360IA. Responder sempre em português do Brasil.
 
 ## Orientação de sessão — leia primeiro
 
-Ao iniciar qualquer janela de contexto, leia os 3 arquivos de gestão na raiz — fonte única de verdade do estado:
+Os 3 arquivos de gestão na raiz são a fonte única de verdade do estado: `MEMORY.md` (contexto permanente), `PLANO_DE_ACAO.md` (sprint atual) e `ROADMAP.md` (entregas ✅, pendências 🔲, insights 💡).
 
-| Arquivo | Função |
-|---|---|
-| `MEMORY.md` | Contexto permanente (pessoas, stack, arquitetura, decisões) |
-| `PLANO_DE_ACAO.md` | Sprint atual — pendente, em andamento, próxima sessão |
-| `ROADMAP.md` | Entregas ✅, pendências 🔲, insights 💡 |
+No início da sessão, leia só `PLANO_DE_ACAO.md` (Estado atual, Em andamento, Bloqueios, Próxima sessão) e `MEMORY.md`. Se um deles passar de 8 KB, confira o tamanho antes e leia só as seções necessárias (liste os títulos com `^#`). `ROADMAP.md` e specs só sob demanda, quando o pedido tocar histórico, pendências ou a story em curso.
+Limites: plano e memória até 8 KB; "Estado atual" e "Próxima sessão" até 10 linhas, reescritos; excesso vai para `docs/historico/` (mover, nunca apagar, com confirmação).
 
 Specs técnicas (stories) ficam em `docs/stories/` — não são gestão.
 

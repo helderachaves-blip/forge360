@@ -4,13 +4,10 @@ Projeto **interno** da CONSULTORIA 360IA (DEP-TI). Plugin nativo do Claude Code 
 
 ## ⚡ Orientação de sessão — leia primeiro
 
-Ao iniciar qualquer janela de contexto, leia os 3 arquivos de gestão na raiz — fonte única de verdade do estado:
+Os 3 arquivos de gestão na raiz são a fonte única de verdade do estado: `MEMORY.md` (contexto permanente), `PLANO_DE_ACAO.md` (sprint atual) e `ROADMAP.md` (entregas ✅, pendências 🔲, insights 💡).
 
-| Arquivo | Função |
-|---|---|
-| `MEMORY.md` | Contexto permanente (o que é o projeto, decisões, stack) |
-| `PLANO_DE_ACAO.md` | Sprint atual — pendente, em andamento, próxima sessão |
-| `ROADMAP.md` | Entregas ✅, pendências 🔲, insights 💡 |
+No início da sessão, leia só `PLANO_DE_ACAO.md` (Estado atual, Em andamento, Bloqueios, Próxima sessão) e `MEMORY.md`. Se um deles passar de 8 KB, confira o tamanho antes e leia só as seções necessárias (liste os títulos com `^#`). `ROADMAP.md` e specs só sob demanda, quando o pedido tocar histórico, pendências ou a story em curso.
+Limites: plano e memória até 8 KB; "Estado atual" e "Próxima sessão" até 10 linhas, reescritos; excesso vai para `docs/historico/` (mover, nunca apagar, com confirmação).
 
 Depois, para implementar: **PRD** em `docs/prd.md` → **arquitetura** em `docs/architecture.md` → **stories** em `docs/stories/` (pegue a `Ready` de menor número).
 

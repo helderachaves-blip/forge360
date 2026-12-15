@@ -27,16 +27,16 @@
 | 2026-12-03 | **STORY-2.1** entregue (gate PASS na 3ª rodada): push só pela identidade real do shipper (`agent_type`), em Bash e PowerShell; gate pela story do último commit, com exceção para envio só de documentação; suíte `scripts/test-hooks.cjs` (151 casos); plugin 0.4.0 |
 | 2026-12-15 | **STORY-2.6** criada e validada (Ready, 9/10) e FR-12 no PRD: skill `/arquivar` e trava de criação de pastas e nomes, com a taxonomia de arquivamento do Helder |
 | 2026-12-15 | **STORY-2.6** entregue (gate CONCERNS na 3ª rodada, ressalvas aceitas pelo Helder): skill `/arquivar` (destino, conferência, limpeza com quarentena) e hook `hooks/file-guard.cjs`, que pede confirmação para pasta nova e nome fora da regra na área vigiada (`raizes_arquivo`); suíte `scripts/test-file-guard.cjs` (117 casos); plugin 0.5.0 |
+| 2026-12-15 | **STORY-2.5** entregue (gate PASS na 2ª rodada): início de sessão lê só plano e memória (~1,6K tokens no forge360), limites de tamanho nos templates e `/economia` mede gestão e servidores MCP; plugin 0.5.1 |
 
 ## 🔲 Pendente
 
 | Prioridade | Item | Dependências |
 |---|---|---|
-| 0 | Validar a 0.4.0 em uso real: entrega feita pelo `shipper`, sem o prefixo | próxima janela |
+| 0 | Validar a 0.4.0 em uso real: confirmar que a sessão principal segue barrada (envio pelo `shipper` sem prefixo já funcionou) | próxima janela |
 | 0 | Verificar canais de saída do context-meter em sessão real + revisitar lacunas L-1..L-4 da STORY-2.2 | próxima janela |
 | 0 | T-9 da STORY-2.3: ativar e conferir a status line no rodapé (cores, laranja) | Helder, manual |
 | 0 | Conferir em sessão nova o aviso do medidor sobre ~367K (STORY-2.4) | Helder, manual |
-| 0 | Implementar STORY-2.5 (início de sessão enxuto) | — |
 | 0 | Conferir em uso real a gravação de precedente novo, o comentário (Tab) no pedido da trava e `bypassPermissions` (STORY-2.6) | primeiro uso |
 | 1 | Desativar o forge360 nos projetos AIOX (PDCA-MASP, aiox-core): o `@devops` é barrado pela trava de push | Helder |
 | 1 | Enxugar a gestão dos projetos acima do limite (Persona 360, Vitrio, NorthStar; o plano do CONSULTORIA_360 já foi reduzido) | confirmação por projeto |
