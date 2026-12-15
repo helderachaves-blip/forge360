@@ -13,6 +13,15 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/gate-enforcer.cjs\""
           }
         ]
+      },
+      {
+        "matcher": "Write|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/file-guard.cjs\""
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

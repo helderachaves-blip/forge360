@@ -1,0 +1,41 @@
+# Taxonomia de arquivos da 360IA
+
+Única fonte das regras. Vale só para o que for novo: não reorganize nem renomeie o que já existe.
+
+## Estrutura
+
+- **Níveis fixos:** ENTIDADE → DEPARTAMENTO (`DEP-XXX`) → ASSUNTO. Abaixo disso, ordem e profundidade dependem da rotina e do tipo de arquivo. Só abrir nível quando for necessário.
+  - Financeiro: banco, tipo de documento, ano, mês (`06 - JUNHO`), dia (`DIA_06`).
+  - RH: pessoa e situação (`ATIVOS`/`INATIVOS`).
+  - Cursos: origem, curso, módulo, aula.
+- **Pasta:** contém só subpastas ou só arquivos, nunca os dois. Pasta hoje misturada não serve de referência.
+- **Exceção:** projetos de código e arquivos cujo nome a ferramenta exige (`package.json`, `CLAUDE.md` etc.) seguem a própria estrutura.
+
+## Qual setor é o dono do documento
+
+Decide o **dono do conteúdo**, não quem usa ou executa. A primeira pergunta que resolver encerra:
+
+1. Se a informação estiver errada, qual setor tem autoridade para corrigir?
+2. Se o sistema fosse trocado amanhã, o documento ainda serviria? Sim = setor de negócio; não = TI.
+3. Empate Marketing x Comercial: fala com o público em geral = Marketing; conduz um lead já em atendimento = Comercial.
+
+Um original só, sem cópia no outro setor. Decide-se uma vez por tipo: o caso difícil vira linha em `precedentes.md`, consultada antes de perguntar ao usuário.
+
+## Nomes (pastas e arquivos)
+
+MAIÚSCULAS, o menor possível e intuitivo, sem acentos, artigos, preposições ou caracteres especiais. Só letras, números, espaço, `-` e `_`. Não repetir no arquivo o nome da pasta. Exceção: vírgula entre dígitos, só em nome de arquivo (`COMP_83326_CAL_75,38_100818`).
+
+## Limites
+
+25 caracteres por pasta, 40 por arquivo (a extensão conta), 180 no caminho completo (o Excel falha acima de 218).
+
+## O que o hook confere sozinho
+
+O hook `file-guard` só cobra, no que for novo e dentro das raízes configuradas: minúsculas, acentos, caracteres fora do permitido, as preposições `DE`, `DA`, `DO`, `DOS` e os limites acima. O resto (setor, assunto, pasta mista, "menor nome possível", artigos) é desta skill.
+
+## Limpeza de duplicatas
+
+- **Cópia idêntica:** mesmo SHA-256. Só o hash prova; nome com "(2)" não prova nada.
+- **Versão possivelmente superada:** conteúdo diferente. Nem a data nem o tamanho decidem qual é a boa: mostrar as diferenças e perguntar.
+- **Protegidos (não entram na proposta):** documento fiscal, contrato e RH. Na dúvida sobre o tipo, é protegido.
+- **Quarentena:** `F:\DADOS\_QUARENTENA\<PROJETO>\AAAA-MM-DD\`, mantendo abaixo o caminho relativo. `<PROJETO>` é o projeto ou cliente de origem. Só o usuário esvazia.

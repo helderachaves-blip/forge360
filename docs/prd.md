@@ -40,6 +40,7 @@ Consultores da 360IA entregam projetos de cliente com **método auditável** (st
 | FR-9 | Piloto documentado: fluxo `/story` → `/sdc` → `/gate` completo num projeto de teste | v0.3 | a executar |
 | FR-10 | **Medidor de contexto** em dois canais. **(a) Hook `context-meter`**: alerta o consumo da janela de contexto da sessão em 50%, 75% e 95%, cada marco uma única vez por sessão, via `UserPromptSubmit` + `Stop`. Base automática = ponto de compactação da sessão, derivado do modelo e do auto-compact configurado (STORY-2.4); override `FORGE_CONTEXT_WINDOW`. No 95% só **recomenda** o fechamento de janela (gestão + commit único + push pelo shipper + nova janela) — nada é executado automaticamente. Nunca bloqueia; estado fora do projeto (CON-3). **(b) Status line** (`scripts/statusline.cjs`, ativação opt-in pelo usuário no `settings.json` via lançador de caminho estável): mostra continuamente a ocupação da janela no rodapé, a partir do payload da status line, com cor por faixa — verde < 50%, amarelo 50–< 75%, laranja 75–< 95%, vermelho ≥ 95%; respeita `FORGE_CONTEXT_WINDOW` e `NO_COLOR`; zero tokens no contexto do modelo; não grava estado | v0.3 | (a) ✅ entregue (STORY-2.2, gate CONCERNS); (b) ✅ entregue (STORY-2.3, v0.3.1; verificação visual no rodapé pendente) |
 | FR-11 | **Início de sessão enxuto**: o método define o que se lê ao abrir uma janela (plano e memória, com limite de tamanho; roadmap e specs só sob demanda), e o `/economia` mede os arquivos de gestão e os servidores MCP | v0.3 | STORY-2.5 (Ready) |
+| FR-12 | **Organização de arquivos**: skill `/arquivar` indica o destino de um arquivo, confere uma pasta e propõe limpeza segundo a taxonomia da 360IA (entidade → departamento → assunto, dono do conteúdo, nomes e limites), sempre com aprovação antes de agir; limpeza só por quarentena, com cópia idêntica provada por hash. **Hook** PreToolUse pede confirmação quando algo novo criaria pasta ou fere nome e limites, só nas raízes configuradas pelo usuário; em projeto de código não aplica regra de nomes. Vale só para o que for novo | v0.3 | STORY-2.6 (Ready) |
 
 ## 5. Requisitos Não-Funcionais
 
@@ -80,5 +81,5 @@ Consultores da 360IA entregam projetos de cliente com **método auditável** (st
 |---|---|---|
 | v0.1 | Scaffold (entregue 11/07/2026) | arquivos validados por sintaxe |
 | v0.2 | FR-1, FR-5, FR-6, FR-7 — stories 1.1–1.3 | validador verde + hooks testados |
-| v0.3 | FR-9 piloto + endurecimento FR-4/FR-5/FR-6 (STORY-2.1) + FR-10 medidor de contexto (STORY-2.2 hook; STORY-2.3 status line) | piloto documentado em docs/ |
+| v0.3 | FR-9 piloto + endurecimento FR-4/FR-5/FR-6 (STORY-2.1) + FR-10 medidor de contexto (STORY-2.2 hook; STORY-2.3 status line) + FR-12 organização de arquivos (STORY-2.6) | piloto documentado em docs/ |
 | v1.0 | Estabilização + decisão de repositório remoto | 2 projetos reais usando |

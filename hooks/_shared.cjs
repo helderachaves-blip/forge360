@@ -170,4 +170,4 @@ function override(cmd) {
   );
 }
 
-module.exports = { detectar, ehShipper, override };
+module.exports = { detectar, ehShipper, override, lexar, destinoCd };

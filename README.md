@@ -12,7 +12,7 @@ Método enxuto de desenvolvimento orientado a stories para **Claude Code**, empa
 | Pasta | Conteúdo |
 |---|---|
 | `agents/` | 6 subagents com roteamento de modelo embutido (economia por design) |
-| `skills/` | 5 skills: `story`, `gate`, `sdc`, `spec`, `economia` |
+| `skills/` | 7 skills: `story`, `gate`, `sdc`, `spec`, `economia`, `onboarding`, `arquivar` |
 | `hooks/` | Governança determinística (push exclusivo do shipper) + medidor de contexto |
 | `templates/` | Template de story hiperdetalhada + arquivos de gestão |
 | `docs/economia.md` | Doutrina de economia de tokens (preços revisados por versão) |

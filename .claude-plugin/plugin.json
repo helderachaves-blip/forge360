@@ -1,8 +1,15 @@
 {
   "name": "forge360",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Método enxuto de desenvolvimento orientado a stories para Claude Code — destilado do AIOX, com economia de tokens por design. CONSULTORIA 360IA.",
   "author": {
     "name": "Consultoria 360IA"
+  },
+  "userConfig": {
+    "raizes_arquivo": {
+      "type": "string",
+      "title": "Raízes vigiadas pelo file-guard",
+      "description": "Pastas raiz separadas por ponto e vírgula (ex.: F:\\DADOS). O hook pede confirmação ao criar pasta nova ou nome fora da taxonomia dentro delas. Vazio = hook inativo."
+    }
   }
 }

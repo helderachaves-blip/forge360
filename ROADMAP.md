@@ -25,6 +25,8 @@
 | 2026-12-03 | **STORY-2.5** criada e validada (Ready, 8/10) e FR-11 no PRD: início de sessão enxuto, com medição do custo inicial das sessões |
 | 2026-12-03 | **STORY-2.4** entregue (gate PASS): `hooks/_janela.cjs` detecta a janela pelo modelo e o ponto de auto-compact, usado pelo hook e pela status line; tabela de modelos de `docs/economia.md` atualizada; plugin 0.3.2 |
 | 2026-12-03 | **STORY-2.1** entregue (gate PASS na 3ª rodada): push só pela identidade real do shipper (`agent_type`), em Bash e PowerShell; gate pela story do último commit, com exceção para envio só de documentação; suíte `scripts/test-hooks.cjs` (151 casos); plugin 0.4.0 |
+| 2026-12-15 | **STORY-2.6** criada e validada (Ready, 9/10) e FR-12 no PRD: skill `/arquivar` e trava de criação de pastas e nomes, com a taxonomia de arquivamento do Helder |
+| 2026-12-15 | **STORY-2.6** entregue (gate CONCERNS na 3ª rodada, ressalvas aceitas pelo Helder): skill `/arquivar` (destino, conferência, limpeza com quarentena) e hook `hooks/file-guard.cjs`, que pede confirmação para pasta nova e nome fora da regra na área vigiada (`raizes_arquivo`); suíte `scripts/test-file-guard.cjs` (117 casos); plugin 0.5.0 |
 
 ## 🔲 Pendente
 
@@ -35,6 +37,7 @@
 | 0 | T-9 da STORY-2.3: ativar e conferir a status line no rodapé (cores, laranja) | Helder, manual |
 | 0 | Conferir em sessão nova o aviso do medidor sobre ~367K (STORY-2.4) | Helder, manual |
 | 0 | Implementar STORY-2.5 (início de sessão enxuto) | — |
+| 0 | Conferir em uso real a gravação de precedente novo, o comentário (Tab) no pedido da trava e `bypassPermissions` (STORY-2.6) | primeiro uso |
 | 1 | Desativar o forge360 nos projetos AIOX (PDCA-MASP, aiox-core): o `@devops` é barrado pela trava de push | Helder |
 | 1 | Enxugar a gestão dos projetos acima do limite (Persona 360, Vitrio, NorthStar; o plano do CONSULTORIA_360 já foi reduzido) | confirmação por projeto |
 | 1 | Piloto do fluxo SDC (FR-9, v0.3) em projeto de cliente | validação da 0.4.0 |
@@ -44,6 +47,8 @@
 
 ## 💡 INSIGHTS (v.next)
 
+- **`file-guard` (ressalvas do gate da STORY-2.6):** detectar `mkdir.exe`; avaliar aceitar ponto em número de versão no nome (`V1.2`).
+- **Mapa navegável de arquivos (ideia do Helder, 2026-12-15):** mapa mental das pastas, com resumo, link e busca. Fora do forge360 (PRD §7); virou projeto próprio (`PROJETOS EM CONSTRUCAO/APP_MAPA`), que reusa a taxonomia da STORY-2.6.
 - Skill `/onboarding` para bootstrap de projeto novo de cliente (copia templates de gestão + configura agents).
 - Hook de gate-enforcer: bloquear push se a story alvo não tem veredito PASS/CONCERNS registrado.
 - Avaliar suporte a `fable` como modelo opcional do planner para épicos longos (custo 2× opus — só sob demanda explícita).
