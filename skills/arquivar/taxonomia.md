@@ -33,6 +33,17 @@ MAIÚSCULAS, o menor possível e intuitivo, sem acentos, artigos, preposições 
 
 O hook `file-guard` só cobra, no que for novo e dentro das raízes configuradas: minúsculas, acentos, caracteres fora do permitido, as preposições `DE`, `DA`, `DO`, `DOS` e os limites acima. O resto (setor, assunto, pasta mista, "menor nome possível", artigos) é desta skill.
 
+## Replicação
+
+Padrão novo nasce com a lista de onde vale, nunca em algumas pastas só.
+
+- **Ponto único antes de cópia:** se couber num lugar só, não replicar.
+- **Lista oficial do projeto** vence a comparação de pastas irmãs.
+- **Ativa** é a pasta com `CLAUDE.md`, `.claude/` ou sessão própria. **Inativa** só recebe o padrão com pedido expresso: item onde ninguém trabalha é sujeira.
+- **Modelo, não cópia:** conteúdo próprio de uma pasta (nomes, estado, decisões) nunca vai para outra.
+- **O que já existe não muda;** diferença é só apontada.
+- **As próximas pastas também:** registrar o padrão no modelo ou no passo a passo que cria pastas novas.
+
 ## Limpeza de duplicatas
 
 - **Cópia idêntica:** mesmo SHA-256. Só o hash prova; nome com "(2)" não prova nada.

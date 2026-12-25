@@ -240,6 +240,67 @@ try {
   ok('AC-11 lista só a subpasta real', j.subpastas.length === 1 && j.subpastas[0].pasta === SUB, JSON.stringify(j.subpastas));
   ok('AC-11 informa que não é herdada', rodar('listar', '--pasta', PROJ).out.includes('NÃO vale nelas'), '');
 
+  // ── STORY-2.8: conjunto de pastas
+  const RAIZ = path.join(BASE, 'empresa', 'negocio');
+  const parte = (n) => path.join(RAIZ, 'partes', n);
+  ['p1', 'p2', 'p3', 'p4', 'vazia'].forEach((n) => fs.mkdirSync(parte(n), { recursive: true }));
+  fs.mkdirSync(path.join(BASE, 'empresa', '.git'));
+  wf(path.join(BASE, 'empresa', 'vizinho', 'CLAUDE.md'), 'x');
+  wf(parte('p3/CLAUDE.md'), 'x');
+  fs.mkdirSync(parte('p4/.claude'));
+  sessao(RAIZ, 'n1', grande);
+  sessao(parte('p1'), 'n2', leve);
+  const tem = (p) => fs.existsSync(local(p)) && le(local(p)).includes('mcp__conector_x');
+  r = rodar('desligar', 'conector_x', '--partes', '--pasta', RAIZ);
+  ok('2.8 AC-9 prévia: atual e ativas, sem inativa nem vizinho, sem gravar', r.status === 0 && r.out.includes('4 pasta(s)') && !r.out.includes('vizinho') && !r.out.includes('vazia') && !tem(RAIZ), r.out);
+  r = rodar('desligar', 'conector', '--pasta', parte('p3'));
+  ok('2.8 AC-11 pasta sem sessão reconhece conector de cima', r.status === 0 && r.out.includes('"conector_x"'), r.out);
+  ok('2.8 AC-12 informa as ativas de fora', r.out.includes('Irmãs ativas') && r.out.includes('(2): p1, p4'), r.out);
+  wf(local(parte('p4')), '{ruim');
+  r = rodar('desligar', 'conector_x', '--partes', '--sim', '--pasta', RAIZ);
+  ok('2.8 AC-10 falha em uma não para as outras; exit 1', r.status === 1 && r.out.includes('p4: FALHA') && le(local(parte('p4'))) === '{ruim' && [RAIZ, parte('p1'), parte('p3')].every(tem) && !fs.existsSync(path.join(parte('vazia'), '.claude')), r.out);
+  wf(local(parte('p4')), '{"permissions":{"deny":["WebFetch","mcp__conector_x"]}}');
+  r = rodar('ligar', 'conector_x', '--partes', '--sim', '--pasta', RAIZ);
+  ok('2.8 AC-9 ligar em todas retira só a regra', r.status === 0 && ![RAIZ, parte('p1'), parte('p3'), parte('p4')].some(tem) && le(local(parte('p4'))).includes('WebFetch'), r.out);
+  r = rodar('desligar', 'conector_x', '--pastas', `${parte('vazia')};${parte('nao_existe')}`, '--sim', '--pasta', RAIZ);
+  ok('2.8 AC-9 lista pronta: só ela; pasta inexistente vira falha', r.status === 1 && tem(parte('vazia')) && !tem(RAIZ) && !fs.existsSync(parte('nao_existe')), r.out);
+  // Gate: a direção é de quem pede
+  const W = path.join(BASE, 'work');
+  for (const p of ['projA/partes/q1', 'projA/partes/q2', 'projA/outro_repo/q3', 'projB', 'clienteC']) wf(path.join(W, p, 'CLAUDE.md'), 'x');
+  fs.mkdirSync(path.join(W, 'projA', '.git'));
+  fs.mkdirSync(path.join(W, 'projA', 'outro_repo', '.git'));
+  const PA = path.join(W, 'projA');
+  sessao(PA, 'w1', grande);
+  r = rodar('desligar', 'conector_x', '--partes', '--pasta', PA);
+  ok('Gate 1: --partes desce até partes sem sessão, sem vizinhos nem repositório aninhado', r.out.includes('3 pasta(s)') && r.out.includes('q1:') && r.out.includes('q2:') && !/projB|clienteC|q3/.test(r.out), r.out);
+  r = rodar('desligar', 'conector_x', '--irmas', '--sim', '--pasta', PA);
+  ok('Gate 1: --irmas recusado na raiz de repositório', r.status === 1 && !tem(PA) && !tem(path.join(W, 'projB')), r.out);
+  r = rodar('desligar', 'conector_x', '--pasta', PA);
+  ok('Gate 1: aviso cita as partes, nunca os vizinhos', r.out.includes('Partes ativas') && !/projB|clienteC/.test(r.out), r.out);
+  ['apps/api', 'libs/api'].forEach((n) => wf(path.join(W, 'projA', n, 'CLAUDE.md'), 'x'));
+  r = rodar('desligar', 'conector_x', '--partes', '--pasta', PA);
+  ok('Partes de mesmo nome são distinguíveis', r.out.includes('- apps/api:') && r.out.includes('- libs/api:'), r.out);
+  const F = path.join(BASE, 'fil');
+  ['f1', 'f2', 'f3'].forEach((n) => wf(path.join(F, n, 'CLAUDE.md'), 'x'));
+  for (const p of ['f1/src', 'f1/.claude/worktrees/agente']) {
+    fs.mkdirSync(path.join(F, p), { recursive: true });
+    sessao(path.join(F, p), 'f', grande);
+  }
+  r = rodar('desligar', 'mcp__conector_x', '--irmas', '--pasta', path.join(F, 'f1'));
+  ok('Gate 2: sessão em subpasta não esconde as irmãs', r.out.includes('3 pasta(s)') && r.out.includes('../f2:') && r.out.includes('../f3:'), r.out);
+  r = rodar('desligar', 'mcp__conector_x', '--partes', '--pasta', path.join(F, 'f1'));
+  ok('Gate 2: worktree não é parte', r.out.includes('2 pasta(s)') && !r.out.includes('agente'), r.out);
+  r = rodar('desligar', 'conector', '--partes', '--pasta', path.join(F, 'f1'));
+  ok('Conector visto só numa parte é reconhecido', r.status === 0 && r.out.includes('conector_x'), r.out);
+  for (const a of [['--pastas', ''], ['--pastas'], ['--partes', '--irmas'], ['--todas']]) {
+    r = rodar('desligar', 'conector_x', '--sim', '--pasta', PA, ...a);
+    ok(`Gate 5: ${JSON.stringify(a)} é recusado sem gravar`, r.status === 1 && !tem(PA) && !r.out.includes('inesperado'), r.out);
+  }
+
+  sessao(parte('p1'), 'n3', ferramentas('conector_x_extra', 20));
+  r = rodar('desligar', 'conector_x', '--pasta', parte('p1'));
+  ok('2.8 AC-11 exato de cima vence parcial local', r.out.includes('desligar "conector_x"'), r.out);
+
   // ── Conector leve que sumiu da última sessão não polui o texto
   sessao(G, 'g3', [...ferramentas('dup', 600), ...leve]);
   ok('Ausente na última e leve: fora do texto, no --json', !rodar('listar', '--pasta', G).out.includes('| a1 |') && !!con(listar(G), 'a1'), '');
@@ -300,7 +361,7 @@ try {
   // ── AC-2: nada do ambiente de quem criou
   // Caminho absoluto, pasta pessoal ou regra com nome real de conector (o exemplo da documentação é mcp__nome).
   const proibidos = [/\b[A-Z]:[\\/]+[A-Za-z]/, /[\\/](?:Users|home)[\\/]\w/, /mcp__(?!nome\b|nome__)[A-Za-z0-9]/];
-  for (const f of ['scripts/conectores.cjs', 'hooks/connector-hint.cjs', 'skills/conectores/SKILL.md']) {
+  for (const f of ['scripts/replicas.cjs', 'scripts/conectores.cjs', 'hooks/connector-hint.cjs', 'skills/conectores/SKILL.md']) {
     const achou = proibidos.filter((p) => p.test(le(path.join(ROOT, f))));
     ok(`AC-2 sem nome, usuário ou caminho pessoal: ${f}`, !achou.length, achou.join(' '));
   }

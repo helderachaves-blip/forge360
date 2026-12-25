@@ -9,6 +9,9 @@
  *   node conectores.cjs desligar NOME [--pasta DIR] [--sim]
  *   node conectores.cjs ligar    NOME [--pasta DIR] [--sim]
  *
+ *
+ * Em conjunto: --partes (a pasta e as partes ativas dentro dela), --irmas (a pasta e as irmãs ativas)
+ * ou --pastas "A;B" (só a lista).
  * Sem --sim, ligar/desligar só mostram o que seria feito. Node stdlib puro, sem rede.
  * Privacidade (D-G): dos registros saem só nomes de conector, contagens e pastas.
  * O formato dos registros é interno do Claude Code e pode mudar: toda a leitura dele
@@ -17,9 +20,9 @@
 'use strict';
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { Aviso, pastaClaude, apelido, chave, primeiraPasta, irmasAtivas, partesAtivas, separarLista } = require('./replicas.cjs');
 
 // Cortes da D-F
 const PESADO = 5000; // tokens
@@ -34,10 +37,7 @@ const CARACTERES_POR_TOKEN_TEXTO = 4;
 const NOME_VALIDO = /^[A-Za-z0-9_-]{1,128}$/;
 const win = process.platform === 'win32';
 
-const pastaClaude = () => process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const normalizar = (nome) => String(nome).replace(/[^A-Za-z0-9_-]/g, '_');
-const chave = (p) => (win ? path.resolve(p).toLowerCase() : path.resolve(p));
-const apelido = (p) => path.resolve(p).replace(/[^A-Za-z0-9]/g, '-');
 
 function dentroDe(pasta, raiz) {
   const rel = path.relative(chave(raiz), chave(pasta));
@@ -160,24 +160,6 @@ function lerSessao(arquivo) {
   return s;
 }
 
-function primeiraPasta(arquivo) {
-  let fd;
-  try {
-    fd = fs.openSync(arquivo, 'r');
-    const buf = Buffer.alloc(256 * 1024);
-    const n = fs.readSync(fd, buf, 0, buf.length, 0);
-    for (const l of buf.toString('utf8', 0, n).split('\n')) {
-      const j = l.includes('"cwd"') && interpretar(l);
-      if (j && typeof j.cwd === 'string') return j.cwd;
-    }
-  } catch {
-    /* ilegível */
-  } finally {
-    if (fd !== undefined) fs.closeSync(fd);
-  }
-  return null;
-}
-
 // Registros do projeto (pasta exata) e subpastas que já tiveram sessão própria (AC-11).
 function registros(pasta) {
   const raiz = path.join(pastaClaude(), 'projects');
@@ -298,9 +280,51 @@ function imprimir(r) {
   return o.join('\n').trimEnd();
 }
 
-// ── Ligar e desligar ────────────────────────────────────────────────────────
-class Aviso extends Error {}
+// ── Conjunto de pastas (STORY-2.8) ──────────────────────────────────────────
+// Quem pede diz a direção: o script não adivinha se a pasta é um projeto ou uma parte dele.
+function montarConjunto(op) {
+  const pedidos = [op.partes, op.irmas, op.pastas].filter(Boolean).length;
+  if (!pedidos) return null;
+  if (pedidos > 1) throw new Aviso('Use só um: --partes, --irmas ou --pastas. Nada foi alterado.');
+  if (op.pastas) {
+    if (!op.pastas.length) throw new Aviso('A lista de --pastas está vazia. Nada foi alterado.');
+    return [...new Map(op.pastas.map((p) => [chave(p), p])).values()];
+  }
+  const base = path.resolve(op.pasta);
+  if (op.irmas) {
+    if (fs.existsSync(path.join(base, '.git'))) throw new Aviso('Esta pasta é a raiz de um repositório: as vizinhas são outros projetos. Use --partes ou --pastas. Nada foi alterado.');
+    return [base, ...irmasAtivas(base)];
+  }
+  const { pastas, ilegiveis, cortou } = partesAtivas(base);
+  if (cortou) throw new Aviso('Há pastas demais aqui para mapear com segurança. Informe a lista em --pastas. Nada foi alterado.');
+  if (ilegiveis.length) console.log(`ATENÇÃO: sem acesso a ${ilegiveis.length} pasta(s); partes dentro delas ficam de fora: ${ilegiveis.join(', ')}`);
+  return [base, ...pastas];
+}
 
+function conhecidosEm(pasta) {
+  const dir = path.join(pastaClaude(), 'projects', apelido(pasta));
+  let arqs = [];
+  try {
+    arqs = fs.readdirSync(dir).filter((n) => n.endsWith('.jsonl')).map((n) => path.join(dir, n));
+  } catch {
+    return [];
+  }
+  arqs.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+  return arqs.slice(0, 3).flatMap((a) => [...lerSessao(a).conectores.keys()]);
+}
+
+// Conectores vistos nas pastas acima, até a raiz do git.
+function conhecidosAcima(pasta) {
+  const nomes = [];
+  let p = path.resolve(pasta);
+  for (let i = 0; i < 12 && !fs.existsSync(path.join(p, '.git')) && path.dirname(p) !== p; i++) {
+    p = path.dirname(p);
+    nomes.push(...conhecidosEm(p));
+  }
+  return nomes;
+}
+
+// ── Ligar e desligar ────────────────────────────────────────────────────────
 function resolver(pedido, conhecidos) {
   if (!/[A-Za-z0-9]/.test(pedido)) throw new Aviso(`"${pedido}" não é um nome de conector. Nada foi alterado.`);
   const exatoPedido = servidorDaRegra(pedido);
@@ -368,17 +392,20 @@ function avisoGit(pasta, arquivo) {
   return null;
 }
 
-function mudar(acao, pedido, pasta, confirmar) {
+function mudar(acao, pedido, pasta, confirmar, conjunto, semAviso) {
   if (!pedido) throw new Aviso(`Informe o conector: ${acao} NOME.`);
   if (!fs.existsSync(pasta) || !fs.statSync(pasta).isDirectory()) throw new Aviso(`A pasta ${pasta} não existe.`);
   const arquivo = arquivosDeRegra(pasta).local;
-  const config = lerConfig(arquivo);
   const regras = bloqueados(pasta);
   const analise = analisar(pasta);
   const desligar = acao === 'desligar';
   // União de registros e regras: o nome exato de um conector já ligado vence o parcial de um desligado.
   const conhecidos = [...new Set([...analise.conectores.map((c) => c.nome), ...regras.keys()])];
+  const temExato = conhecidos.some((n) => n.toLowerCase() === normalizar(pedido || '').toLowerCase());
+  if (!temExato && !servidorDaRegra(pedido)) [...conhecidosAcima(pasta), ...(conjunto || []).flatMap((p) => [...conhecidosEm(p), ...bloqueados(p).keys()])].forEach((n) => conhecidos.includes(n) || conhecidos.push(n));
   const nome = resolver(pedido, conhecidos);
+  if (conjunto) return mudarConjunto(acao, nome, conjunto, confirmar, pasta);
+  const config = lerConfig(arquivo);
   const outros = (regras.get(nome) || []).filter((a) => a !== arquivo);
   const deny = (config.json.permissions && config.json.permissions.deny) || [];
   const noLocal = deny.some((r) => servidorDaRegra(r) === nome);
@@ -387,6 +414,7 @@ function mudar(acao, pedido, pasta, confirmar) {
   if (desligar ? regras.has(nome) : !noLocal) {
     if (!desligar && outros.length) o.push(`"${nome}" está desligado em ${outros.join(' e ')}. Esse arquivo não é alterado por aqui; retire a regra mcp__${nome} nele.`);
     else o.push(`"${nome}" já está ${desligar ? 'desligado' : 'ligado'} nesta pasta. Nada a fazer.`);
+    if (desligar && !semAviso) avisarDeFora(nome, pasta, o);
     return o.join('\n');
   }
 
@@ -397,6 +425,7 @@ function mudar(acao, pedido, pasta, confirmar) {
   if (!confirmar) {
     o.push(`Prévia, nada foi alterado: ${acao} "${nome}" (${tokens} por sessão) em ${arquivo}.`);
     if (!config.existe) o.push(fs.existsSync(path.dirname(arquivo)) ? 'O arquivo será criado.' : 'A pasta .claude e o arquivo serão criados.');
+    if (desligar && !semAviso) avisarDeFora(nome, pasta, o);
     o.push('Para aplicar, repita com --sim.');
     return o.join('\n');
   }
@@ -410,15 +439,59 @@ function mudar(acao, pedido, pasta, confirmar) {
   if (desligar) o.push(`"${nome}" desligado em ${arquivo}. O ganho (${tokens}) aparece na próxima sessão; na atual, a lista já foi carregada.`);
   else if (outros.length) o.push(`Regra retirada de ${arquivo}, mas "${nome}" continua desligado em ${outros.join(' e ')}.`);
   else o.push(`"${nome}" ligado em ${arquivo}. Fica disponível na próxima mensagem desta sessão e continua ligado até ser desligado (${tokens} por sessão).`);
+  if (desligar && !semAviso) avisarDeFora(nome, pasta, o);
+  return o.join('\n');
+}
+
+// Caminho relativo, para distinguir partes de mesmo nome.
+const curto = (p, base) => path.relative(path.resolve(base), p).replace(/\\/g, '/') || path.basename(p);
+
+// AC-12: quem desliga em uma pasta precisa saber quais equivalentes ficaram de fora.
+// Só informa: um erro aqui não pode parecer falha da gravação.
+function avisarDeFora(nome, pasta, o) {
+  const grupo = (titulo, opcao, buscar) => {
+    try {
+      const fora = buscar().filter((p) => !bloqueados(p).has(nome));
+      if (fora.length) o.push(`${titulo} com "${nome}" ainda ligado (${fora.length}): ${fora.map((p) => curto(p, titulo.startsWith('Partes') ? pasta : path.dirname(path.resolve(pasta)))).join(', ')}. Para incluir: ${opcao}.`);
+    } catch {
+      /* sem acesso às pastas vizinhas */
+    }
+  };
+  grupo('Partes ativas', '--partes', () => partesAtivas(pasta).pastas);
+  grupo('Irmãs ativas', '--irmas', () => irmasAtivas(pasta));
+}
+
+// Cada pasta é independente: a falha de uma não interrompe as outras (D-G).
+function mudarConjunto(acao, nome, pastas, confirmar, base) {
+  let falhas = 0;
+  const o = [`${confirmar ? 'Resultado' : 'Prévia'} em ${pastas.length} pasta(s):`];
+  for (const p of pastas) {
+    try {
+      o.push(`- ${curto(p, base)}: ${mudar(acao, `mcp__${nome}`, p, confirmar, null, true).replace(/\nPara aplicar, repita com --sim\./, '').replace(/\n/g, ' ')}`);
+    } catch (e) {
+      if (!(e instanceof Aviso)) throw e;
+      falhas++;
+      o.push(`- ${curto(p, base)}: FALHA. ${e.message}`);
+    }
+  }
+  if (falhas) {
+    o.push(`${falhas} pasta(s) com falha; as demais seguiram.`);
+    process.exitCode = 1;
+  }
+  if (!confirmar) o.push('Para aplicar, repita com --sim.');
   return o.join('\n');
 }
 
 function main(argv) {
-  const op = { pasta: process.cwd(), json: false, sim: false, livres: [] };
+  const op = { pasta: process.cwd(), json: false, sim: false, partes: false, irmas: false, pastas: null, livres: [] };
   for (let i = 0; i < argv.length; i++) {
+    if (/^--(?!pasta$|pastas$|json$|sim$|partes$|irmas$)/.test(argv[i])) throw new Aviso(`Opção desconhecida: ${argv[i]}. Nada foi alterado.`);
     if (argv[i] === '--pasta') op.pasta = path.resolve(argv[++i] || '.');
     else if (argv[i] === '--json') op.json = true;
     else if (argv[i] === '--sim') op.sim = true;
+    else if (argv[i] === '--partes') op.partes = true;
+    else if (argv[i] === '--irmas') op.irmas = true;
+    else if (argv[i] === '--pastas') op.pastas = separarLista(argv[++i]).map((p) => path.resolve(p));
     else op.livres.push(argv[i]);
   }
   const [acao = 'listar', ...resto] = op.livres;
@@ -426,8 +499,10 @@ function main(argv) {
     const r = analisar(op.pasta);
     return console.log(op.json ? JSON.stringify(r, null, 2) : imprimir(r));
   }
-  if (acao === 'ligar' || acao === 'desligar') return console.log(mudar(acao, resto.join(' '), op.pasta, op.sim));
-  throw new Aviso('Uso: conectores.cjs listar | ligar NOME | desligar NOME [--pasta DIR] [--sim] [--json]');
+  if (acao === 'ligar' || acao === 'desligar') {
+    return console.log(mudar(acao, resto.join(' '), op.pasta, op.sim, montarConjunto(op)));
+  }
+  throw new Aviso('Uso: conectores.cjs listar | ligar NOME | desligar NOME [--pasta DIR] [--partes | --irmas | --pastas "A;B"] [--sim] [--json]');
 }
 
 module.exports = { PESADO, bloqueados, interpretar, novaSessao, somarFerramentas, pesoDe };

@@ -200,7 +200,7 @@ function verificarHooks() {
 
 // ── STORY-2.3 AC-10: scripts da status line (existência + sintaxe) ──────────
 function verificarScripts() {
-  for (const rel of ['scripts/statusline.cjs', 'scripts/statusline-launcher.cjs', 'scripts/conectores.cjs']) {
+  for (const rel of ['scripts/statusline.cjs', 'scripts/statusline-launcher.cjs', 'scripts/conectores.cjs', 'scripts/replicas.cjs']) {
     const abs = path.join(ROOT, rel);
     if (!fs.existsSync(abs)) {
       falha(`${rel} (node --check)`, 'script obrigatório ausente');

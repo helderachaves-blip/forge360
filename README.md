@@ -45,9 +45,14 @@ Os nomes das ferramentas de cada conector MCP ocupam contexto em toda sessão, m
 
 - `/forge360:conectores` — tabela com peso estimado, uso nas últimas 10 sessões e recomendação.
 - `/forge360:conectores desligar <nome>` — o ganho aparece na próxima sessão.
+- `--partes` ou `--irmas` — aplica também nas partes ativas dentro da pasta ou nas irmãs ativas ao lado, sempre com prévia.
 - `/forge360:conectores ligar <nome>` — volta na mensagem seguinte, sem reiniciar, e fica ligado até ser desligado.
 
 A escolha fica em `.claude/settings.local.json` da pasta em que a sessão abre e **não é herdada por subpastas**. No início da sessão, o Claude recebe uma linha com o que está desligado. A análise é local: dos registros saem só nomes de conector, contagens e pastas.
+
+## Replicar padrão
+
+`/forge360:arquivar` mostra em quais pastas um padrão (arquivo, pasta ou configuração) já existe e em quais falta, e cria nas que você aprovar. Antes, verifica se o padrão cabe num ponto único. Nada existente é alterado.
 
 ## Agentes e roteamento de modelo
 

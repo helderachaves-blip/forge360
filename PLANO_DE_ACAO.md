@@ -3,16 +3,18 @@
 ## Estado atual
 
 - **v0.2 completa:** validador, gate-enforcer e `/onboarding` (Épico 1).
-- **v0.3, entregue:** STORY-2.1 (travas de push e gate, plugin 0.4.0), 2.2 (medidor de contexto), 2.3 (status line), 2.4 (janela pelo modelo), 2.5 (início de sessão enxuto, plugin 0.5.1), 2.6 (skill `/arquivar` e trava de pastas e nomes) e 2.7 (skill `/conectores`, plugin 0.6.0).
+- **v0.3, entregue:** STORY-2.1 (travas de push e gate, plugin 0.4.0), 2.2 (medidor de contexto), 2.3 (status line), 2.4 (janela pelo modelo), 2.5 (início de sessão enxuto, plugin 0.5.1), 2.6 (skill `/arquivar` e trava de pastas e nomes), 2.7 (skill `/conectores`) e 2.8 (replicar padrão, plugin 0.7.0).
 - **v0.3, falta:** o piloto em projeto de cliente (FR-9).
 - **Autoridade de push:** só o agente `forge360:shipper`, reconhecido pela identidade; o prefixo no comando não tem mais efeito. O gate confere a story citada no último commit.
 
 ## Em andamento
 
-- **STORY-2.8 (replicar padrão: `/arquivar` mapeia, `/conectores` aplica no conjunto), Draft:** aguarda a validação do Helder (L-1 e L-2).
+(nada em andamento)
 
 ## Pendente (ordem de prioridade)
 
+- [ ] **Story nova: checklist das stories** com a pergunta "onde mais este padrão precisa valer?" (L-2 da STORY-2.8, aceita pelo Helder).
+- [ ] **Story nova: abrir o plugin a outras pessoas** (caminhos fixos `F:\DADOS` na `/arquivar`; ver ROADMAP, insights).
 - [ ] **STORY-2.7, conferir em uso real:** já aplicada no CONSULTORIA_360 (principal, A6 e A17; nos demais produtos, a Bancada aplica ao abrir a aba); falta ver na tela o aviso de conector pesado e testar duas sessões na mesma pasta (L-2).
 - [ ] **Validar a 0.4.0 em uso real:** o envio pelo `shipper` sem prefixo funcionou na entrega da 2.6; falta confirmar que a sessão principal continua barrada.
 - [ ] **Desativar o forge360 nos projetos AIOX** (PDCA-MASP, aiox-core): o `@devops` é barrado pela trava.
@@ -32,7 +34,7 @@
 
 ## Próxima sessão
 
-1. Validar e implementar a STORY-2.8.
+1. Criar a story do checklist e decidir com o Helder a desativação do forge360 nos projetos AIOX.
 2. Escolher o projeto de cliente e fazer o piloto SDC (FR-9), que fecha a v0.3.
 3. No primeiro documento sem precedente, usar `/arquivar` e conferir a gravação (STORY-2.6).
 4. APP_MAPA (projeto próprio): confirmar escopo e pastas mapeadas.

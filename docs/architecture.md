@@ -45,6 +45,8 @@ forge360/
 │   ├── test-hooks.cjs             # (v0.4, FR-5) suíte dos hooks de governança (push-authority, gate-enforcer)
 │   ├── test-file-guard.cjs        # (v0.5, FR-12) suíte do file-guard
 │   ├── conectores.cjs             # (v0.6, FR-13) mede, recomenda, liga e desliga conectores; também é módulo do connector-hint
+│   ├── replicas.cjs               # (v0.7, FR-12/13) mapa somente leitura: em quais pastas equivalentes um padrão existe ou falta
+│   ├── test-replicas.cjs          # (v0.7) suíte do mapa
 │   ├── test-conectores.cjs        # (v0.6, FR-13) suíte de conectores
 │   ├── statusline.cjs             # (v0.3.1, FR-10b) status line: ocupação da janela com cor por faixa
 │   └── statusline-launcher.cjs    # lançador de caminho estável (copiado 1x p/ ~/.claude)
@@ -98,6 +100,7 @@ forge360/
 | D-10 | Autoridade de push = `agent_type` do payload (`forge360:shipper`); gate valida a story `[STORY-x.y]` do HEAD, com exceção só-documentação; detecção compartilhada em `hooks/_shared.cjs` | STORY-2.1 / Art. II e III: o prefixo no texto do comando era forjável por qualquer agente e o gate liberava com qualquer story antiga aprovada. Supera a D-5. Payload real observado na T-1 (Claude Code 2.1.336). Risco residual: alias do git, indireção por variável, script em arquivo e HTTP direto à API (guard-rail de texto, não sandbox) |
 | D-11 | File-guard pede confirmação (`ask`, exit 0), não bloqueia; raízes em `userConfig.raizes_arquivo`; hook só confere o que é mecânico, o resto fica com a skill `/arquivar` | STORY-2.6 / FR-12: exit 2 equivale a `deny` e o usuário não teria como aprovar; Art. IV (regra de taxonomia em um só arquivo, `taxonomia.md`); `ask` confirmado na T-1 (Claude Code 2.1.347) em default, acceptEdits e auto. Risco residual: depois do "sim" dado à skill, criar pasta gera um segundo pedido (L-6); sem ninguém para responder (`-p`, `dontAsk`) a criação é negada (L-8) |
 | D-12 | Conector desligado por `permissions.deny: ["mcp__<servidor>"]` no `settings.local.json` da pasta da sessão, não por `deniedMcpServers` | STORY-2.7 / FR-13: esconde os nomes, impede que o conector gêmeo da conta entre no lugar (medido: bloquear só o servidor piorou de 64,9K para 82,1K) e religa com a sessão aberta. Limites: não é herdado por subpastas; o ganho vem na sessão seguinte |
+| D-13 | Mapa de replicação único (`scripts/replicas.cjs`), usado por `/arquivar` (Uso 4) e `/conectores` (`--partes`, `--irmas`) | STORY-2.8: "onde mais este padrão vale" é problema de organização, não de conectores. Equivalente = irmã direta; ativa = `CLAUDE.md`, `.claude/` ou sessão; inativa só com pedido expresso. A direção (para dentro ou para o lado) é de quem pede: deduzi-la fazia o conjunto alcançar projetos vizinhos (gate da 2.8). Pasta com `.git` próprio é outro projeto: não vira parte nem irmã |
 
 ## Fluxo canônico (SDC)
 
