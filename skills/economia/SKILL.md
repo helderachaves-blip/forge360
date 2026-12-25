@@ -40,7 +40,7 @@ Emita tabela-resumo:
 Inclua no relatório:
 
 - **Gestão acima do limite:** para cada plano/memória > 8 KB, liste os títulos (`^#`) e sugira quais seções mover para `docs/historico/` (mover, nunca apagar; sempre com confirmação). O ROADMAP não tem limite.
-- **Servidores MCP:** peça ao usuário para conferir em `/context` o peso dos servidores MCP e dos nomes de ferramentas. Aponte os que o projeto não usa, como candidatos a desligar. Nunca desligue automaticamente.
+- **Conectores MCP:** rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/conectores.cjs" listar --pasta "<raiz do projeto>"` e inclua o peso e a recomendação de cada um. Sem dados, peça para conferir em `/context`. Para ligar ou desligar, use `/forge360:conectores`.
 
 E um plano de correção priorizado pelo ganho. **Peça confirmação do usuário antes de aplicar qualquer remoção** — especialmente em `.claude/` de diretórios pais compartilhados.
 

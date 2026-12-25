@@ -28,6 +28,8 @@ Antes de qualquer coisa, confira se o diretório alvo **não é o próprio plugi
 
 6. **Resumo (AC-6):** ao final, liste o que foi **criado** e o que foi **pulado** (já existia), e aponte o próximo passo: rodar `/story` para transformar a primeira demanda do cliente em story validada.
 
+7. **Conectores:** ofereça rodar `/forge360:conectores` para escolher quais conectores MCP este projeto usa. Não desligue nada sem o "sim".
+
 ## Regra de idempotência (AC-5)
 
 Arquivo/diretório que já existe **nunca** é sobrescrito nem mesclado — é registrado como "pulado (já existe)" no resumo. Rodar `/onboarding` duas vezes é seguro e não destrói trabalho.

@@ -21,6 +21,7 @@
 - Skills em vez de regras sempre-carregadas — só a descrição fica residente.
 - Exploração em subagent (`explorer`) — o dump de buscas/leituras morre no contexto isolado; só a conclusão volta.
 - **Uma regra, um lugar.** Duplicação pai/filho de `.claude/` é desperdício fixo por sessão (caso real corrigido em 11/07/2026: 11 regras AIOX duplicadas em DEP-FINANCEIRO/MAT-INE).
+- **Conectores MCP:** os nomes de todas as ferramentas entram em toda sessão, mesmo sem uso (caso medido em 24/12/2026: 1.327 ferramentas, ~23K tokens). Desligue por projeto com `/conectores` e ligue quando precisar.
 - CLAUDE.md curto: contexto permanente vai para `MEMORY.md`; especificação vai para `docs/`.
 
 ### 2. Enviar tokens baratos (cache)

@@ -12,7 +12,7 @@ Método enxuto de desenvolvimento orientado a stories para **Claude Code**, empa
 | Pasta | Conteúdo |
 |---|---|
 | `agents/` | 6 subagents com roteamento de modelo embutido (economia por design) |
-| `skills/` | 7 skills: `story`, `gate`, `sdc`, `spec`, `economia`, `onboarding`, `arquivar` |
+| `skills/` | 8 skills: `story`, `gate`, `sdc`, `spec`, `economia`, `onboarding`, `arquivar`, `conectores` |
 | `hooks/` | Governança determinística (push exclusivo do shipper) + medidor de contexto |
 | `templates/` | Template de story hiperdetalhada + arquivos de gestão |
 | `docs/economia.md` | Doutrina de economia de tokens (preços revisados por versão) |
@@ -38,6 +38,16 @@ Opt-in: mostra no rodapé `ctx 62% · 124K/200K` o tempo todo, sem gastar tokens
 - **Com status line própria:** chame o lançador dentro do seu script repassando o stdin, ex. Bash: `input=$(cat); ctx=$(printf '%s' "$input" | node ~/.claude/forge360-statusline.cjs); echo "$minha_parte | $ctx"`. Cada linha impressa vira uma linha da status line.
 - `NO_COLOR` (não vazio) tira as cores; `FORGE_CONTEXT_WINDOW` (inteiro) força a base da janela, vencendo a detecção.
 - A status line só aparece em workspace confiável e some com `disableAllHooks: true`.
+
+## Conectores sob medida
+
+Os nomes das ferramentas de cada conector MCP ocupam contexto em toda sessão, mesmo sem uso. A skill mede e deixa ligado só o que o projeto usa:
+
+- `/forge360:conectores` — tabela com peso estimado, uso nas últimas 10 sessões e recomendação.
+- `/forge360:conectores desligar <nome>` — o ganho aparece na próxima sessão.
+- `/forge360:conectores ligar <nome>` — volta na mensagem seguinte, sem reiniciar, e fica ligado até ser desligado.
+
+A escolha fica em `.claude/settings.local.json` da pasta em que a sessão abre e **não é herdada por subpastas**. No início da sessão, o Claude recebe uma linha com o que está desligado. A análise é local: dos registros saem só nomes de conector, contagens e pastas.
 
 ## Agentes e roteamento de modelo
 

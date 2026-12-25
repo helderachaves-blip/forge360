@@ -28,6 +28,9 @@
 | 2026-12-15 | **STORY-2.6** criada e validada (Ready, 9/10) e FR-12 no PRD: skill `/arquivar` e trava de criação de pastas e nomes, com a taxonomia de arquivamento do Helder |
 | 2026-12-15 | **STORY-2.6** entregue (gate CONCERNS na 3ª rodada, ressalvas aceitas pelo Helder): skill `/arquivar` (destino, conferência, limpeza com quarentena) e hook `hooks/file-guard.cjs`, que pede confirmação para pasta nova e nome fora da regra na área vigiada (`raizes_arquivo`); suíte `scripts/test-file-guard.cjs` (117 casos); plugin 0.5.0 |
 | 2026-12-15 | **STORY-2.5** entregue (gate PASS na 2ª rodada): início de sessão lê só plano e memória (~1,6K tokens no forge360), limites de tamanho nos templates e `/economia` mede gestão e servidores MCP; plugin 0.5.1 |
+| 2026-12-24 | **STORY-2.7** criada (Draft, 9/10) e FR-13 no PRD: skill `/conectores` e aviso de início de sessão, a partir da medição de que um único conector grande ocupa ~23K tokens em toda sessão nova |
+| 2026-12-24 | **STORY-2.8** criada (Draft, 9/10): replicar padrão — a `/arquivar` mapeia as pastas equivalentes e a `/conectores` aplica no conjunto |
+| 2026-12-24 | **STORY-2.7** entregue (gate CONCERNS na 2ª rodada): skill `/conectores` mede o peso e o uso dos conectores MCP e liga ou desliga por projeto, inclusive com a sessão aberta; hook `connector-hint` lembra o Claude do que está desligado; suíte `scripts/test-conectores.cjs` (73 casos); plugin 0.6.0. No CONSULTORIA_360, a sessão nova caiu de 64,9K para 41,7K tokens |
 
 ## 🔲 Pendente
 
@@ -47,6 +50,8 @@
 
 ## 💡 INSIGHTS (v.next)
 
+- **Abrir o plugin para outras pessoas (Helder, 2026-12-24):** revisar o que ainda é do ambiente do autor, como o caminho fixo dos precedentes e a quarentena em `F:\DADOS` na `/arquivar` (STORY-2.6, D-I e D-J), e atualizar o PRD (§7, marketplace público; CON-3, "projeto interno").
+- **Medidor de contexto: aviso por quantidade fixa e também ao modelo (Helder, 2026-12-24):** ele troca de sessão para o modelo ficar mais certeiro e o custo cair, não só para evitar a compactação; em janela de 1M, o marco de 50% (~184K) já é tarde para isso. Avaliar (a) aviso por tokens fixos (ex.: 100K e 150K), além dos percentuais; (b) enviar esse aviso também ao modelo, para ele propor o fechamento com a frase de retomada (hoje, só no 95%); (c) testar se o `systemMessage` aparece no app do celular via Remote Control.
 - **`file-guard` (ressalvas do gate da STORY-2.6):** detectar `mkdir.exe`; avaliar aceitar ponto em número de versão no nome (`V1.2`).
 - **Mapa navegável de arquivos (ideia do Helder, 2026-12-15):** mapa mental das pastas, com resumo, link e busca. Fora do forge360 (PRD §7); virou projeto próprio (`PROJETOS EM CONSTRUCAO/APP_MAPA`), que reusa a taxonomia da STORY-2.6.
 - Skill `/onboarding` para bootstrap de projeto novo de cliente (copia templates de gestão + configura agents).
