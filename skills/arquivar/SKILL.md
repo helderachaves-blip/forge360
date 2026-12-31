@@ -13,7 +13,7 @@ Leia `${CLAUDE_PLUGIN_ROOT}/skills/arquivar/taxonomia.md` (regras) e os preceden
 
 ## Regra comum
 
-Em qualquer uso, mostre **nome + destino** e espere o "sim" antes de criar, mover ou renomear. Sem "sim", nada muda.
+Em qualquer uso, mostre **nome + destino** e espere o "sim" antes de criar, mover ou renomear. Sem "sim", nada muda. Nome de arquivo novo segue a ordem da taxonomia, com ou sem precedente; diga qual parte é o dono, a classe, a subclasse e o assunto.
 
 ## Uso 1 — Indicar destino
 
@@ -25,7 +25,7 @@ Em qualquer uso, mostre **nome + destino** e espere o "sim" antes de criar, move
 
 ## Uso 2 — Conferir pasta
 
-Liste os desvios da pasta indicada contra a taxonomia (minúsculas, acentos, caracteres, preposições, limites, pasta mista, nome repetindo a pasta). **Somente leitura**: não altere nada.
+Liste os desvios da pasta indicada contra a taxonomia (minúsculas, acentos, caracteres, preposições, limites, pasta mista, ordem do nome do arquivo). **Somente leitura**: não altere nada nem proponha renomear o que já existe.
 
 ## Uso 3 — Propor limpeza
 

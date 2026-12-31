@@ -32,6 +32,7 @@
 | 2026-12-24 | **STORY-2.8** criada (Draft, 9/10): replicar padrão — a `/arquivar` mapeia as pastas equivalentes e a `/conectores` aplica no conjunto |
 | 2026-12-24 | **STORY-2.7** entregue (gate CONCERNS na 2ª rodada): skill `/conectores` mede o peso e o uso dos conectores MCP e liga ou desliga por projeto, inclusive com a sessão aberta; hook `connector-hint` lembra o Claude do que está desligado; suíte `scripts/test-conectores.cjs` (73 casos); plugin 0.6.0. No CONSULTORIA_360, a sessão nova caiu de 64,9K para 41,7K tokens |
 | 2026-12-24 | **STORY-2.8** entregue (gate CONCERNS na 2ª rodada): `/arquivar` ganha "Replicar padrão" e olha as pastas irmãs ao indicar destino; `/conectores` liga e desliga em conjunto (`--partes`, `--irmas`, `--pastas`); mapa `scripts/replicas.cjs` com suíte própria (23 casos); plugin 0.7.0 |
+| 2026-12-31 | **STORY-2.9** entregue (gate CONCERNS, ressalvas aceitas pelo Helder; R1 a R5 no plano): ordem do nome do arquivo `DONO_CLASSE_SUBCLASSE_ASSUNTO` na taxonomia, na `/arquivar` e no `CLAUDE.md` global; plugin 0.7.1 |
 
 ## 🔲 Pendente
 

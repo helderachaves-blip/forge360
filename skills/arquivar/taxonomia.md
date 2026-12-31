@@ -23,7 +23,20 @@ Um original só, sem cópia no outro setor. Decide-se uma vez por tipo: o caso d
 
 ## Nomes (pastas e arquivos)
 
-MAIÚSCULAS, o menor possível e intuitivo, sem acentos, artigos, preposições ou caracteres especiais. Só letras, números, espaço, `-` e `_`. Não repetir no arquivo o nome da pasta. Exceção: vírgula entre dígitos, só em nome de arquivo (`COMP_83326_CAL_75,38_100818`).
+MAIÚSCULAS, o menor possível e intuitivo, sem acentos, artigos, preposições ou caracteres especiais. Só letras, números, espaço, `-` e `_`. Exceção: vírgula entre dígitos, só em nome de arquivo (`COMP_83326_CAL_75,38_100818`).
+
+**Ordem do nome do arquivo:** `DONO_CLASSE_SUBCLASSE_ASSUNTO`, do mais geral ao mais específico, com as classes no singular.
+
+1. **Dono:** a que ou a quem o arquivo pertence na maior parte (produto, cliente, setor).
+2. **Classe:** o tipo ou a classificação (`KIT`, `MANUAL`, `CONTRATO`).
+3. **Subclasse:** a divisão da classe, se houver (`SCRIPT`, `POP`, `FLUXO`).
+4. **Assunto:** o que é o documento.
+
+Exemplo: `A6EPO_KIT_SCRIPT_VENDAS`. Parte que não existe fica de fora.
+
+- O nome fica completo mesmo que repita o da pasta: o arquivo precisa ser entendido fora dela.
+- Passou do limite: abreviar o assunto, nunca o dono.
+- Não se aplica a código nem a nomes fixos (`CLAUDE.md`, `PLANO_*.md`, `DECISOES_*.md`, stories).
 
 ## Limites
 
@@ -31,7 +44,7 @@ MAIÚSCULAS, o menor possível e intuitivo, sem acentos, artigos, preposições 
 
 ## O que o hook confere sozinho
 
-O hook `file-guard` só cobra, no que for novo e dentro das raízes configuradas: minúsculas, acentos, caracteres fora do permitido, as preposições `DE`, `DA`, `DO`, `DOS` e os limites acima. O resto (setor, assunto, pasta mista, "menor nome possível", artigos) é desta skill.
+O hook `file-guard` só cobra, no que for novo e dentro das raízes configuradas: minúsculas, acentos, caracteres fora do permitido, as preposições `DE`, `DA`, `DO`, `DOS` e os limites acima. O resto (setor, assunto, ordem do nome, pasta mista, "menor nome possível", artigos) é desta skill.
 
 ## Replicação
 

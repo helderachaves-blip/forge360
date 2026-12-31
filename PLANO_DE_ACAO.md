@@ -3,7 +3,7 @@
 ## Estado atual
 
 - **v0.2 completa:** validador, gate-enforcer e `/onboarding` (Épico 1).
-- **v0.3, entregue:** STORY-2.1 (travas de push e gate, plugin 0.4.0), 2.2 (medidor de contexto), 2.3 (status line), 2.4 (janela pelo modelo), 2.5 (início de sessão enxuto, plugin 0.5.1), 2.6 (skill `/arquivar` e trava de pastas e nomes), 2.7 (skill `/conectores`) e 2.8 (replicar padrão, plugin 0.7.0).
+- **v0.3, entregue:** STORY-2.1 (travas de push e gate, plugin 0.4.0), 2.2 (medidor de contexto), 2.3 (status line), 2.4 (janela pelo modelo), 2.5 (início de sessão enxuto, plugin 0.5.1), 2.6 (skill `/arquivar` e trava de pastas e nomes), 2.7 (skill `/conectores`), 2.8 (replicar padrão, plugin 0.7.0) e 2.9 (ordem do nome do arquivo, plugin 0.7.1).
 - **v0.3, falta:** o piloto em projeto de cliente (FR-9).
 - **Autoridade de push:** só o agente `forge360:shipper`, reconhecido pela identidade; o prefixo no comando não tem mais efeito. O gate confere a story citada no último commit.
 
@@ -13,6 +13,7 @@
 
 ## Pendente (ordem de prioridade)
 
+- [ ] **Ressalvas R1 a R5 do gate da STORY-2.9:** nome x padrão das pastas irmãs, resumo global incompleto, lista única de nomes fixos, sentido de "dono" (confirmar com o Helder: produto ou cliente antes de setor) e exemplo da vírgula.
 - [ ] **Story nova: checklist das stories** com a pergunta "onde mais este padrão precisa valer?" (L-2 da STORY-2.8, aceita pelo Helder).
 - [ ] **Story nova: abrir o plugin a outras pessoas** (caminhos fixos `F:\DADOS` na `/arquivar`; ver ROADMAP, insights).
 - [ ] **STORY-2.7, conferir em uso real:** já aplicada no CONSULTORIA_360 (principal, A6 e A17; nos demais produtos, a Bancada aplica ao abrir a aba); falta ver na tela o aviso de conector pesado e testar duas sessões na mesma pasta (L-2).
