@@ -53,6 +53,27 @@
 
 ## 💡 INSIGHTS (v.next)
 
+- **PRÓXIMA SESSÃO — Hook de proteção contra perda de trabalho (pedido do Helder, 2026-12-31).** Vale para todos os projetos; ele trabalha com várias sessões abertas, algumas no mesmo repositório. Nada implementado: começa pelo desenho e espera o ok dele.
+  - **O que é "salvar":**
+    - (a) Registrar no PLANO e no DECISOES do projeto o que só existe na conversa: ideias, propostas, pendências e ponto de retomada. O que ele não aprovou entra como proposta, nunca como decisão. Projeto sem esses arquivos: propor onde registrar.
+    - (b) Commit e push na main.
+    - (c) Avisar em uma linha o que foi salvo.
+  - **Quando salvar:**
+    - (1) Aos 150 mil e aos 250 mil tokens de contexto da sessão: salvar.
+    - (2) Aos 330 mil: salvar e oferecer o encerramento, com o ponto de retomada anotado. Ele quer encerrar até 350 mil, antes da compactação automática, que ele estima perto de 400 mil.
+    - (3) Por inatividade, contada em cada sessão separadamente: 30 minutos sem interação dele e sem o Claude trabalhando. Salvar uma única vez por período parado, e só se houver algo novo desde o último salvamento. Sessão aguardando resposta dele conta como parada: registrar como pendente, sem decidir por ele.
+  - **Regras de segurança:**
+    - (4) Cada sessão salva só os arquivos que ela mesma alterou, nunca tudo o que estiver pendente no repositório.
+    - (5) Várias sessões do mesmo repositório salvando juntas: uma de cada vez.
+    - (6) Nunca forçar o push. Se o GitHub recusar, avisar e parar.
+    - (7) Nunca incluir senhas, chaves ou arquivos sensíveis.
+    - (8) Nos projetos em que a main publica site ou sistema automaticamente, usar um branch de backup. Listar quais são e confirmar com ele.
+  - **Como conduzir:**
+    - (9) Verificar na documentação oficial o que os hooks permitem, principalmente contagem de tokens e inatividade. Se algo não for possível, dizer e propor a alternativa mais simples.
+    - (10) Aproveitar o `Suba Git` atual, se servir, em vez de criar outro processo.
+    - (11) Apresentar o desenho em linguagem simples, com o custo estimado em tokens, e esperar o ok antes de implementar.
+    - (12) Copiar as configurações atuais antes de mudar, testar primeiro em um projeto só e mostrar como desligar.
+  - **Pontos a resolver no desenho (notas do Claude, não são decisão):** o `Suba Git` usa `git add -A`, que contraria a regra 4; neste plugin, o push é só do `shipper` e exige gate da story, o que barraria o salvamento automático; em projetos AIOX, o push é do `@devops`; o `context-meter` já mede tokens e estima a compactação em ~367 mil, não 400 mil; o insight "Medidor de contexto: aviso por quantidade fixa", abaixo, trata do mesmo assunto e deve entrar junto.
 - **Abrir o plugin para outras pessoas (Helder, 2026-12-24):** revisar o que ainda é do ambiente do autor, como o caminho fixo dos precedentes e a quarentena em `F:\DADOS` na `/arquivar` (STORY-2.6, D-I e D-J), e atualizar o PRD (§7, marketplace público; CON-3, "projeto interno").
 - **Medidor de contexto: aviso por quantidade fixa e também ao modelo (Helder, 2026-12-24):** ele troca de sessão para o modelo ficar mais certeiro e o custo cair, não só para evitar a compactação; em janela de 1M, o marco de 50% (~184K) já é tarde para isso. Avaliar (a) aviso por tokens fixos (ex.: 100K e 150K), além dos percentuais; (b) enviar esse aviso também ao modelo, para ele propor o fechamento com a frase de retomada (hoje, só no 95%); (c) testar se o `systemMessage` aparece no app do celular via Remote Control.
 - **`file-guard` (ressalvas do gate da STORY-2.6):** detectar `mkdir.exe`; avaliar aceitar ponto em número de versão no nome (`V1.2`).
