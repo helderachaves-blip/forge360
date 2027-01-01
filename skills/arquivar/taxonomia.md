@@ -1,6 +1,13 @@
 # Taxonomia de arquivos da 360IA
 
-Única fonte das regras. Vale só para o que for novo: não reorganize nem renomeie o que já existe.
+Única fonte das regras. Vale para o que for novo. O que já existe só muda de nome por lista "de → para" aprovada (ver "Renomear o que já existe"); pastas existentes não são reorganizadas.
+
+## Regra geral e decisão do projeto
+
+- Esta taxonomia é a regra geral, para todos os projetos.
+- **Nomenclatura deliberada no projeto vence nele, só no que foi decidido;** no restante vale a regra geral. Deliberada = decidida com o usuário e registrada no projeto (`CLAUDE.md`, `MEMORY.md` ou registro de decisões). A skill segue a do projeto; se vir algo fora da taxonomia, aponta a diferença e pode propor, sem impor nem insistir no que já foi decidido.
+- **Sem deliberação registrada, vale a regra geral.** Nome que apenas se repete nas pastas não é deliberação.
+- A decisão do projeto trata de nomes e organização; não dispensa o "sim" para criar, mover ou renomear.
 
 ## Estrutura
 
@@ -23,20 +30,24 @@ Um original só, sem cópia no outro setor. Decide-se uma vez por tipo: o caso d
 
 ## Nomes (pastas e arquivos)
 
-MAIÚSCULAS, o menor possível e intuitivo, sem acentos, artigos, preposições ou caracteres especiais. Só letras, números, espaço, `-` e `_`. Exceção: vírgula entre dígitos, só em nome de arquivo (`COMP_83326_CAL_75,38_100818`).
+MAIÚSCULAS, o menor possível e intuitivo, sem acentos, artigos, preposições ou caracteres especiais. Só letras, números, espaço, `-` e `_`. Exceção: vírgula entre dígitos, só em nome de arquivo (`COMP_83326_CAL_75,38_100818`; ilustra só a vírgula, não a ordem abaixo).
 
 **Ordem do nome do arquivo:** `DONO_CLASSE_SUBCLASSE_ASSUNTO`, do mais geral ao mais específico, com as classes no singular.
 
-1. **Dono:** a que ou a quem o arquivo pertence na maior parte (produto, cliente, setor).
-2. **Classe:** o tipo ou a classificação (`KIT`, `MANUAL`, `CONTRATO`).
+1. **Dono:** a que ou a quem o arquivo pertence na maior parte: produto ou cliente; sem eles, a empresa (`360IA`). Setor só quando o documento é do próprio setor. Não confundir com o setor dono do conteúdo, que define a pasta.
+2. **Classe:** o tipo, por extenso, desta lista: `PRODUTO` (documento principal do produto), `MANUAL`, `KIT`, `JORNADA`, `RAIO-X`, `FICHA`, `GANTT`, `CONTRATO`, `PROPOSTA`, `OFERTA`, `CATALOGO`, `BRIEFING`. Classe nova só com o "sim" do usuário: a de um projeto fica registrada nele; a que serve a todos entra aqui.
 3. **Subclasse:** a divisão da classe, se houver (`SCRIPT`, `POP`, `FLUXO`).
 4. **Assunto:** o que é o documento.
+5. **Data ou versão,** só se precisar, sempre no fim (`2026-12`, `V2`).
 
-Exemplo: `A6EPO_KIT_SCRIPT_VENDAS`. Parte que não existe fica de fora.
+Exemplos: `A6EPO_KIT_SCRIPT_VENDAS`, `A5_PRODUTO_FINANCEIRO`, `360IA_CATALOGO_PRODUTO`. Parte que não existe fica de fora.
 
 - O nome fica completo mesmo que repita o da pasta: o arquivo precisa ser entendido fora dela.
 - Passou do limite: abreviar o assunto, nunca o dono.
-- Não se aplica a código nem a nomes fixos (`CLAUDE.md`, `PLANO_*.md`, `DECISOES_*.md`, stories).
+- Não se aplica a código nem a nomes fixos (`CLAUDE.md`, `MEMORY.md`, `ROADMAP.md`, `README.md`, `PLANO_*.md`, `DECISOES*.md`, stories).
+- Nome de pasta irmã fora desta ordem não serve de modelo, salvo se for o deliberado no projeto.
+
+**Renomear o que já existe:** só documento próprio, nunca material de cliente ou de terceiros. Mostrar a lista "de → para", esperar o "sim" e atualizar na mesma ação tudo o que cita o nome antigo. Em repositório git, usar `git mv`.
 
 ## Limites
 
@@ -54,7 +65,7 @@ Padrão novo nasce com a lista de onde vale, nunca em algumas pastas só.
 - **Lista oficial do projeto** vence a comparação de pastas irmãs.
 - **Ativa** é a pasta com `CLAUDE.md`, `.claude/` ou sessão própria. **Inativa** só recebe o padrão com pedido expresso: item onde ninguém trabalha é sujeira.
 - **Modelo, não cópia:** conteúdo próprio de uma pasta (nomes, estado, decisões) nunca vai para outra.
-- **O que já existe não muda;** diferença é só apontada.
+- **Replicar não altera o que já existe;** diferença é só apontada.
 - **As próximas pastas também:** registrar o padrão no modelo ou no passo a passo que cria pastas novas.
 
 ## Limpeza de duplicatas

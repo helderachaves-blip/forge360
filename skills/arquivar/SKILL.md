@@ -13,11 +13,11 @@ Leia `${CLAUDE_PLUGIN_ROOT}/skills/arquivar/taxonomia.md` (regras) e os preceden
 
 ## Regra comum
 
-Em qualquer uso, mostre **nome + destino** e espere o "sim" antes de criar, mover ou renomear. Sem "sim", nada muda. Nome de arquivo novo segue a ordem da taxonomia, com ou sem precedente; diga qual parte é o dono, a classe, a subclasse e o assunto.
+Em qualquer uso, mostre **nome + destino** e espere o "sim" antes de criar, mover ou renomear. Sem "sim", nada muda. Procure antes a nomenclatura deliberada no projeto: ela vence no que decidiu (ver "Regra geral e decisão do projeto" na taxonomia). No restante, ou sem ela, nome de arquivo novo segue a ordem da taxonomia, com ou sem precedente; diga qual parte é o dono, a classe, a subclasse e o assunto.
 
 ## Uso 1 — Indicar destino
 
-1. **Olhe primeiro o projeto atual** (pasta da sessão). O item é de uma parte que tem irmãs (um produto, um cliente, uma filial)? Rode o mapa do Uso 4 para ele, com `*` onde o nome muda. Se irmãs já têm o item, o destino e o nome seguem o padrão delas, sem perguntar o setor (se o nome delas ferir a taxonomia, aponte). Diga quais outras ativas estão sem ele e quantas inativas também. Ofereça replicar só quando for padrão: duas ou mais irmãs têm, ou o projeto o define. Documento próprio de uma parte não se replica.
+1. **Olhe primeiro o projeto atual** (pasta da sessão). O item é de uma parte que tem irmãs (um produto, um cliente, uma filial)? Rode o mapa do Uso 4 para ele, com `*` onde o nome muda. Se irmãs já têm o item, o destino segue o padrão delas, sem perguntar o setor; o nome segue a "Regra comum", não o delas (se divergir, aponte). Diga quais outras ativas estão sem ele e quantas inativas também. Ofereça replicar só quando for padrão: duas ou mais irmãs têm, ou o projeto o define. Documento próprio de uma parte não se replica.
 2. Identifique o tipo do documento. Consulte os precedentes: se houver linha, proponha o DEP citando o precedente, sem perguntar o setor.
 3. Sem precedente: aplique as 3 perguntas da taxonomia em ordem; a primeira que resolver encerra. Proponha o destino e o nome.
 4. Depois do "sim", proponha registrar a linha nova nos precedentes e, com novo "sim", grave nos dois lugares (principal e cópia) na mesma ação.
@@ -25,7 +25,7 @@ Em qualquer uso, mostre **nome + destino** e espere o "sim" antes de criar, move
 
 ## Uso 2 — Conferir pasta
 
-Liste os desvios da pasta indicada contra a taxonomia (minúsculas, acentos, caracteres, preposições, limites, pasta mista, ordem do nome do arquivo). **Somente leitura**: não altere nada nem proponha renomear o que já existe.
+Liste os desvios da pasta indicada contra a nomenclatura do projeto, se houver, e contra a taxonomia (minúsculas, acentos, caracteres, preposições, limites, pasta mista, ordem do nome do arquivo). **A conferência é somente leitura.** Diferença já deliberada no projeto é só apontada, à parte dos desvios. Se houver nomes fora da ordem, ofereça a lista "de → para", com quem cita cada arquivo; renomear é ação à parte, só após o "sim", conforme a taxonomia.
 
 ## Uso 3 — Propor limpeza
 
@@ -49,7 +49,7 @@ Para todo item que deve existir em várias pastas: arquivo, pasta ou configuraç
    ```
 
    `<item>` é relativo à pasta e aceita `*` quando o nome muda por pasta (`PLANO_*.md`).
-3. **Proposta:** mostre a lista completa, com quem já tem, ativas sem o item e inativas sem o item, e o nome que o item terá em cada pasta. Inativas só entram se a pessoa pedir.
+3. **Proposta:** mostre a lista completa, com quem já tem, ativas sem o item e inativas sem o item, e o nome que o item terá em cada pasta, conforme a "Regra comum" mesmo que o de origem não esteja. Inativas só entram se a pessoa pedir.
 4. **Só após o "sim":** crie nas pastas aprovadas, a partir de um modelo com campos `{a preencher}`. Se houver pastas novas, crie todas num comando só, para gerar um único pedido do hook. Nunca altere o que já existe.
 5. **Fechamento:** diga onde foi criado, o que ficou de fora e por quê, e onde registrar o padrão para as próximas pastas (o modelo ou o passo a passo do projeto).
 
