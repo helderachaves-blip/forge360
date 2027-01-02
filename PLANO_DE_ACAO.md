@@ -34,7 +34,7 @@
 
 ## Próxima sessão
 
-0. **Hook de proteção contra perda de trabalho** (pedido do Helder; texto completo no ROADMAP, primeiro insight): documentação verificada e desenho apresentado em 2027-01-01 (cópia em branch de backup, separada da entrega na main). Aguarda o ok do Helder para criar a STORY-2.12.
+0. **STORY-2.12 (`Ready`):** proteção contra perda de trabalho, com cópia em branch de backup. Implementar só com o ok do Helder; começa pela T-1 (PRD e exceção no Art. II) e pela T-2 (prova da espera de 30 minutos).
 1. Criar a story do checklist e decidir com o Helder a desativação do forge360 nos projetos AIOX.
 2. Escolher o projeto de cliente e fazer o piloto SDC (FR-9), que fecha a v0.3.
 3. No primeiro documento sem precedente, usar `/arquivar` e conferir a gravação (STORY-2.6).
