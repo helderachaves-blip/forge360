@@ -34,6 +34,7 @@
 | 2026-12-24 | **STORY-2.8** entregue (gate CONCERNS na 2ª rodada): `/arquivar` ganha "Replicar padrão" e olha as pastas irmãs ao indicar destino; `/conectores` liga e desliga em conjunto (`--partes`, `--irmas`, `--pastas`); mapa `scripts/replicas.cjs` com suíte própria (23 casos); plugin 0.7.0 |
 | 2026-12-31 | **STORY-2.9** entregue (gate CONCERNS, ressalvas aceitas pelo Helder; R1 a R5 no plano): ordem do nome do arquivo `DONO_CLASSE_SUBCLASSE_ASSUNTO` na taxonomia, na `/arquivar` e no `CLAUDE.md` global; plugin 0.7.1 |
 | 2026-12-31 | **STORY-2.10** entregue (gate CONCERNS, ressalvas aceitas pelo Helder): padrão único de nome (dono, lista de classes, data no fim, irmãs não definem nome, decisão do projeto vence nele); primeiro uso: documentos do CONSULTORIA_360 renomeados pela Orquestradora; plugin 0.7.2 |
+| 2027-01-01 | **STORY-2.11** entregue (gate CONCERNS na 2ª rodada): conector só no projeto a que diz respeito. Orbit cadastrado só no `ESTRATEGICO` e desligado até precisar; o agente liga sozinho; `/conectores cadastrar`; aviso de conector pesado no nível do usuário; onboarding pergunta quais o projeto usa; plugin 0.8.0 |
 
 ## 🔲 Pendente
 

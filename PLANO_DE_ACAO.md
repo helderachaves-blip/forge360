@@ -3,7 +3,7 @@
 ## Estado atual
 
 - **v0.2 completa:** validador, gate-enforcer e `/onboarding` (Épico 1).
-- **v0.3, entregue:** STORY-2.1 (travas de push e gate, plugin 0.4.0), 2.2 (medidor de contexto), 2.3 (status line), 2.4 (janela pelo modelo), 2.5 (início de sessão enxuto, plugin 0.5.1), 2.6 (skill `/arquivar` e trava de pastas e nomes), 2.7 (skill `/conectores`), 2.8 (replicar padrão, plugin 0.7.0), 2.9 (ordem do nome do arquivo) e 2.10 (padrão único de nome, plugin 0.7.2).
+- **v0.3, entregue:** STORY-2.1 (travas de push e gate, plugin 0.4.0), 2.2 (medidor de contexto), 2.3 (status line), 2.4 (janela pelo modelo), 2.5 (início de sessão enxuto, plugin 0.5.1), 2.6 (skill `/arquivar` e trava de pastas e nomes), 2.7 (skill `/conectores`), 2.8 (replicar padrão, plugin 0.7.0), 2.9 (ordem do nome do arquivo), 2.10 (padrão único de nome) e 2.11 (conector só no projeto a que diz respeito, plugin 0.8.0).
 - **v0.3, falta:** o piloto em projeto de cliente (FR-9).
 - **Autoridade de push:** só o agente `forge360:shipper`, reconhecido pela identidade; o prefixo no comando não tem mais efeito. O gate confere a story citada no último commit.
 
@@ -34,7 +34,7 @@
 
 ## Próxima sessão
 
-0. **Hook de proteção contra perda de trabalho** (pedido do Helder; texto completo no ROADMAP, primeiro insight): verificar a documentação dos hooks e apresentar o desenho com o custo em tokens. Não implementar antes do ok.
+0. **Hook de proteção contra perda de trabalho** (pedido do Helder; texto completo no ROADMAP, primeiro insight): documentação verificada e desenho apresentado em 2027-01-01 (cópia em branch de backup, separada da entrega na main). Aguarda o ok do Helder para criar a STORY-2.12.
 1. Criar a story do checklist e decidir com o Helder a desativação do forge360 nos projetos AIOX.
 2. Escolher o projeto de cliente e fazer o piloto SDC (FR-9), que fecha a v0.3.
 3. No primeiro documento sem precedente, usar `/arquivar` e conferir a gravação (STORY-2.6).

@@ -28,7 +28,7 @@ Antes de qualquer coisa, confira se o diretório alvo **não é o próprio plugi
 
 6. **Resumo (AC-6):** ao final, liste o que foi **criado** e o que foi **pulado** (já existia), e aponte o próximo passo: rodar `/story` para transformar a primeira demanda do cliente em story validada.
 
-7. **Conectores:** ofereça rodar `/forge360:conectores` para escolher quais conectores MCP este projeto usa. Não desligue nada sem o "sim".
+7. **Conectores:** conector só fica ligado no projeto a que diz respeito. Rode o `listar` da `/forge360:conectores`, mostre os conectores e pergunte **quais este projeto usa**. Dos demais, mostre a prévia do desligamento, com o ganho somado, e só aplique com o "sim". Se o `listar` responder "Sem dados", diga que a escolha fica para a próxima sessão, com `/forge360:conectores`. Se o projeto precisar de um conector que não aparece, siga "Cadastrar em um projeto" da mesma skill.
 
 ## Regra de idempotência (AC-5)
 

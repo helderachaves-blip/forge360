@@ -46,6 +46,8 @@ Os nomes das ferramentas de cada conector MCP ocupam contexto em toda sessão, m
 - `/forge360:conectores` — tabela com peso estimado, uso nas últimas 10 sessões e recomendação.
 - `/forge360:conectores desligar <nome>` — o ganho aparece na próxima sessão.
 - `--partes` ou `--irmas` — aplica também nas partes ativas dentro da pasta ou nas irmãs ativas ao lado, sempre com prévia.
+- Conector desligado na pasta é economia, não proibição: o agente liga sozinho quando a tarefa precisa.
+- `/forge360:conectores cadastrar <nome>` — leva um conector já cadastrado em outra pasta para o projeto atual, com prévia e confirmação.
 - `/forge360:conectores ligar <nome>` — volta na mensagem seguinte, sem reiniciar, e fica ligado até ser desligado.
 
 A escolha fica em `.claude/settings.local.json` da pasta em que a sessão abre e **não é herdada por subpastas**. No início da sessão, o Claude recebe uma linha com o que está desligado. A análise é local: dos registros saem só nomes de conector, contagens e pastas.

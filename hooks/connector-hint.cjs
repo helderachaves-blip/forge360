@@ -93,12 +93,18 @@ function main(input) {
   const c = require('../scripts/conectores.cjs');
   const desligados = c.bloqueados(p.cwd);
   const saida = {};
-  if (desligados.size) {
-    saida.hookSpecificOutput = {
-      hookEventName: 'SessionStart',
-      additionalContext: `[forge360] Conectores desligados aqui: ${resumirNomes([...desligados.keys()])}. Se a tarefa pedir um deles, proponha ligar com /forge360:conectores.`,
-    };
-  }
+  // Só a regra pessoal da pasta é economia e pode ser desfeita por /conectores. A do projeto é
+  // decisão da equipe; a do usuário vale para todas as pastas e não precisa de lembrete em cada uma.
+  const arquivos = c.arquivosDeRegra(p.cwd);
+  const so = (teste) => [...desligados].filter(([, origem]) => teste(origem)).map(([nome]) => nome);
+  const economia = so((o) => o.every((a) => a === arquivos.local));
+  const { chave } = require('../scripts/replicas.cjs');
+  // Sessão aberta na pasta do usuário: o settings.json "do projeto" é o próprio do usuário.
+  const equipe = chave(arquivos.projeto) === chave(arquivos.usuario) ? [] : so((o) => o.includes(arquivos.projeto));
+  const frases = [];
+  if (economia.length) frases.push(`Conectores desligados aqui: ${resumirNomes(economia)}. Não é proibição: se precisar, ligue sem pedir com /forge360:conectores ligar <nome>; não contorne.`);
+  if (equipe.length) frases.push(`Bloqueados pela configuração do projeto (não altere; avise o usuário se fizer falta): ${resumirNomes(equipe)}.`);
+  if (frases.length) saida.hookSpecificOutput = { hookEventName: 'SessionStart', additionalContext: `[forge360] ${frases.join(' ')}` };
   try {
     const novos = typeof p.transcript_path === 'string' && p.source !== 'compact' ? ineditos(p.cwd, pesadosSemUso(c, p.transcript_path, desligados)) : [];
     if (novos.length) {

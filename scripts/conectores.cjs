@@ -8,6 +8,7 @@
  *   node conectores.cjs listar   [--pasta DIR] [--json]
  *   node conectores.cjs desligar NOME [--pasta DIR] [--sim]
  *   node conectores.cjs ligar    NOME [--pasta DIR] [--sim]
+ *   node conectores.cjs cadastrar NOME [--de DIR] [--pasta DIR] [--sim]
  *
  *
  * Em conjunto: --partes (a pasta e as partes ativas dentro dela), --irmas (a pasta e as irmãs ativas)
@@ -20,6 +21,7 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { Aviso, pastaClaude, apelido, chave, primeiraPasta, irmasAtivas, partesAtivas, separarLista } = require('./replicas.cjs');
@@ -75,6 +77,19 @@ function bloqueados(pasta) {
     for (const s of new Set(regras.map(servidorDaRegra).filter(Boolean))) mapa.set(s, (mapa.get(s) || []).concat(arquivo));
   }
   return mapa;
+}
+
+// Conectores cadastrados no nível do usuário valem para todas as pastas (STORY-2.11).
+// Só os nomes saem daqui: o cadastro pode guardar chaves.
+const lerCadastro = () => JSON.parse(fs.readFileSync(path.join(process.env.CLAUDE_CONFIG_DIR || os.homedir(), '.claude.json'), 'utf8').replace(/^\uFEFF/, ''));
+
+function cadastradosNoUsuario() {
+  try {
+    const servidores = lerCadastro().mcpServers;
+    return new Set(Object.keys(servidores && typeof servidores === 'object' ? servidores : {}).map(normalizar));
+  } catch {
+    return new Set();
+  }
 }
 
 // ── Leitura dos registros ───────────────────────────────────────────────────
@@ -237,13 +252,14 @@ function analisar(pasta) {
     const iguais = [...a.ferramentas].filter((f) => b.ferramentas.has(f)).length;
     if (iguais / Math.max(a.ferramentas.size, b.ferramentas.size) >= GEMEO_IGUAIS) gemeos.push([a.nome, b.nome]);
   }));
+  const gerais = cadastradosNoUsuario();
   const conectores = lista.map((c) => {
     const ligado = !regras.has(c.nome);
     const naUltima = lidas[0].conectores.has(c.nome);
-    return { nome: c.nome, ferramentas: c.ferramentas.size, tokens: c.peso, sessoes: c.presentes, sessoesComUso: c.comUso, ligado, naUltima, recomendacao: recomendar({ ...c, ligado, naUltima }) };
+    return { nome: c.nome, ferramentas: c.ferramentas.size, tokens: c.peso, sessoes: c.presentes, sessoesComUso: c.comUso, ligado, naUltima, noUsuario: gerais.has(c.nome), recomendacao: recomendar({ ...c, ligado, naUltima }) };
   });
   for (const nome of regras.keys()) {
-    if (!mapa.has(nome)) conectores.push({ nome, ferramentas: null, tokens: null, sessoes: 0, sessoesComUso: 0, ligado: false, naUltima: false, recomendacao: 'desligado' });
+    if (!mapa.has(nome)) conectores.push({ nome, ferramentas: null, tokens: null, sessoes: 0, sessoesComUso: 0, ligado: false, naUltima: false, noUsuario: gerais.has(nome), recomendacao: 'desligado' });
   }
   conectores.sort((a, b) => (b.tokens || 0) - (a.tokens || 0) || a.nome.localeCompare(b.nome));
   return {
@@ -272,6 +288,8 @@ function imprimir(r) {
   }
   const mostrados = new Set(visiveis.map((c) => c.nome));
   for (const [a, b] of r.gemeos.filter((g) => g.every((n) => mostrados.has(n)))) o.push(`Gêmeos: "${a}" e "${b}" têm quase as mesmas ferramentas. Bloquear o servidor de um deles por outro meio pode fazer o outro entrar no lugar.`);
+  const gerais = visiveis.filter((c) => c.noUsuario && c.tokens >= PESADO);
+  if (gerais.length) o.push(`ATENÇÃO: cadastrado no nível do usuário, carrega em todas as pastas em que não foi desligado: ${gerais.map((c) => `${c.nome} (${milhar(c.tokens)})`).join(', ')}. Se só alguns projetos usam, avalie cadastrar só neles.`);
   if (r.subpastas.length) {
     o.push('Subpastas com sessão própria (a regra desta pasta NÃO vale nelas):');
     for (const s of r.subpastas) o.push(`- ${s.pasta}: ${s.desligados.length ? 'desligados: ' + s.desligados.join(', ') : 'nada desligado'}`);
@@ -443,6 +461,54 @@ function mudar(acao, pedido, pasta, confirmar, conjunto, semAviso) {
   return o.join('\n');
 }
 
+// Copia o cadastro de um conector de uma pasta para outra, pelo comando oficial (STORY-2.11, D-B).
+// O cadastro pode ter chave: nem ele, nem o erro de leitura, nem a saída do comando são exibidos.
+// Medido: dentro de um repositório, o Claude Code grava o cadastro na raiz dele, e vale no repositório todo.
+function raizDoCadastro(pasta) {
+  for (let p = path.resolve(pasta); ; p = path.dirname(p)) {
+    const git = path.join(p, '.git');
+    if (fs.existsSync(git)) {
+      // Worktree: o ".git" é um arquivo que aponta para <principal>/.git/worktrees/<nome>, e o cadastro fica no principal.
+      const m = fs.statSync(git).isFile() && /^gitdir:\s*(.+?)[\\/]\.git[\\/]worktrees[\\/][^\\/]+\s*$/.exec(fs.readFileSync(git, 'utf8'));
+      return m ? path.resolve(p, m[1]) : p;
+    }
+    if (path.dirname(p) === p) return path.resolve(pasta);
+  }
+}
+
+function cadastrar(nome, de, pasta, confirmar) {
+  if (!nome || !NOME_VALIDO.test(nome)) throw new Aviso('Informe o nome exato do conector: cadastrar NOME. Nada foi alterado.');
+  if (!fs.existsSync(pasta) || !fs.statSync(pasta).isDirectory()) throw new Aviso(`A pasta ${pasta} não existe.`);
+  let projetos;
+  try {
+    projetos = lerCadastro().projects;
+  } catch {
+    throw new Aviso('Não consegui ler o cadastro do usuário (.claude.json). Nada foi alterado.');
+  }
+  const com = new Map();
+  for (const [p, v] of Object.entries(projetos && typeof projetos === 'object' ? projetos : {})) {
+    const tem = v && v.mcpServers && typeof v.mcpServers === 'object' && Object.prototype.hasOwnProperty.call(v.mcpServers, nome);
+    const s = tem && v.mcpServers[nome];
+    if (!s || typeof s !== 'object') continue;
+    const outra = com.get(chave(p));
+    if (outra && JSON.stringify(outra.servidor) !== JSON.stringify(s)) throw new Aviso(`"${nome}" está cadastrado duas vezes em ${outra.pasta}, com grafias e dados diferentes. Retire um deles antes. Nada foi alterado.`);
+    com.set(chave(p), { pasta: path.resolve(p), servidor: s });
+  }
+  const raiz = raizDoCadastro(pasta);
+  const alcance = chave(raiz) === chave(pasta) ? raiz : `${raiz} (o cadastro vale para o repositório inteiro)`;
+  if (com.has(chave(raiz))) return `"${nome}" já está cadastrado em ${com.get(chave(raiz)).pasta}${alcance === raiz ? '' : ' (o cadastro vale para o repositório inteiro)'}. Nada a fazer. Se ele não aparecer, abra a pasta com essa grafia exata.`;
+  const lista = [...com.values()].map((c) => c.pasta).join('; ');
+  if (!com.size) throw new Aviso(`Nenhuma pasta tem "${nome}" cadastrado. Nada foi alterado.`);
+  if (!de && com.size > 1) throw new Aviso(`Mais de uma pasta tem "${nome}", e as chaves podem ser diferentes: ${lista}. Escolha a origem com --de. Nada foi alterado.`);
+  const origem = de ? com.get(chave(de)) || com.get(chave(raizDoCadastro(de))) : [...com.values()][0];
+  if (!origem) throw new Aviso(`${de} não tem "${nome}" cadastrado. Têm: ${lista}. Nada foi alterado.`);
+  if (!confirmar) return `Prévia, nada foi alterado: cadastrar "${nome}" em ${alcance}, com a mesma credencial de ${origem.pasta}.\nPara aplicar, repita com --sim.`;
+  // No Windows, "claude" pode ser um atalho .cmd do npm, que não roda sem shell; a sessão informa o executável.
+  const r = spawnSync(process.env.CLAUDE_CODE_EXECPATH || 'claude', ['mcp', 'add-json', nome, JSON.stringify(origem.servidor), '--scope', 'local'], { cwd: pasta, stdio: 'ignore', timeout: 60000, windowsHide: true });
+  if (r.error || r.status !== 0) throw new Aviso(`O comando "claude mcp add-json" falhou (${r.error ? r.error.code : `código ${r.status}`}). Confira com "claude mcp list" na pasta.`);
+  return `"${nome}" cadastrado em ${alcance}, com a credencial de ${origem.pasta}. Aparece na próxima sessão aberta ali. Para retirar, na mesma pasta: claude mcp remove ${nome} --scope local`;
+}
+
 // Caminho relativo, para distinguir partes de mesmo nome.
 const curto = (p, base) => path.relative(path.resolve(base), p).replace(/\\/g, '/') || path.basename(p);
 
@@ -483,11 +549,15 @@ function mudarConjunto(acao, nome, pastas, confirmar, base) {
 }
 
 function main(argv) {
-  const op = { pasta: process.cwd(), json: false, sim: false, partes: false, irmas: false, pastas: null, livres: [] };
+  const op = { pasta: process.cwd(), json: false, sim: false, partes: false, irmas: false, pastas: null, de: null, livres: [] };
   for (let i = 0; i < argv.length; i++) {
-    if (/^--(?!pasta$|pastas$|json$|sim$|partes$|irmas$)/.test(argv[i])) throw new Aviso(`Opção desconhecida: ${argv[i]}. Nada foi alterado.`);
+    if (/^--(?!pasta$|pastas$|de$|json$|sim$|partes$|irmas$)/.test(argv[i])) throw new Aviso(`Opção desconhecida: ${argv[i]}. Nada foi alterado.`);
     if (argv[i] === '--pasta') op.pasta = path.resolve(argv[++i] || '.');
-    else if (argv[i] === '--json') op.json = true;
+    else if (argv[i] === '--de') {
+      const de = argv[++i];
+      if (!de || de.startsWith('--')) throw new Aviso('Informe a pasta de origem em --de. Nada foi alterado.');
+      op.de = path.resolve(de);
+    } else if (argv[i] === '--json') op.json = true;
     else if (argv[i] === '--sim') op.sim = true;
     else if (argv[i] === '--partes') op.partes = true;
     else if (argv[i] === '--irmas') op.irmas = true;
@@ -502,10 +572,14 @@ function main(argv) {
   if (acao === 'ligar' || acao === 'desligar') {
     return console.log(mudar(acao, resto.join(' '), op.pasta, op.sim, montarConjunto(op)));
   }
-  throw new Aviso('Uso: conectores.cjs listar | ligar NOME | desligar NOME [--pasta DIR] [--partes | --irmas | --pastas "A;B"] [--sim] [--json]');
+  if (acao === 'cadastrar') {
+    if (op.partes || op.irmas || op.pastas) throw new Aviso('O cadastro é de uma pasta por vez e vale para o repositório inteiro. Nada foi alterado.');
+    return console.log(cadastrar(resto.join(' '), op.de, op.pasta, op.sim));
+  }
+  throw new Aviso('Uso: conectores.cjs listar | cadastrar NOME [--de DIR] | ligar NOME | desligar NOME [--pasta DIR] [--partes | --irmas | --pastas "A;B"] [--sim] [--json]');
 }
 
-module.exports = { PESADO, bloqueados, interpretar, novaSessao, somarFerramentas, pesoDe };
+module.exports = { PESADO, arquivosDeRegra, bloqueados, interpretar, novaSessao, somarFerramentas, pesoDe };
 
 if (require.main === module) {
   try {

@@ -82,6 +82,25 @@ try {
   // ── AC-1 e D-F
   const compactada = [{ type: 'attachment', attachment: { type: 'deferred_tools_delta', addedNames: todos, removedNames: [] } }];
   sessao(PROJ, 's1', todos, [freq[0], grande[0]]);
+  {
+    // STORY-2.11, AC-9 e AC-10: uma sessão já basta para o aviso de conector geral
+    const geral = path.join(CFG, '.claude.json');
+    const aviso = () => rodar('listar', '--pasta', PROJ);
+    const semAviso = (q) => q.status === 0 && q.out.includes('| conector_x |') && !q.out.includes('nível do usuário');
+    ok('2.11 AC-10 cadastro ausente: lista sem aviso', semAviso(aviso()), '');
+    const servidor = { type: 'http', url: `https://x/${SEGREDO}`, headers: { Authorization: SEGREDO } };
+    wf(geral, JSON.stringify({ mcpServers: { conector_x: servidor, leve: servidor }, projects: { [PROJ]: { mcpServers: { nunca_usado: servidor } } } }));
+    const antes = le(geral);
+    const q = aviso();
+    const linha = q.out.split('\n').find((l) => l.includes('nível do usuário')) || '';
+    ok('2.11 AC-9 uma sessão: avisa só o pesado geral', linha.includes('conector_x') && !/leve|nunca_usado|frequente/.test(linha), q.out);
+    ok('2.11 AC-10 só nomes, nada gravado', !q.out.includes(SEGREDO) && !rodar('listar', '--json', '--pasta', PROJ).out.includes(SEGREDO) && le(geral) === antes, '');
+    for (const ruim of ['{quebrado', 'null', '{"mcpServers":"x"}', '{"mcpServers":null}']) {
+      wf(geral, ruim);
+      ok(`2.11 AC-10 cadastro inválido: ${ruim}`, semAviso(aviso()), '');
+    }
+    fs.rmSync(geral);
+  }
   sessao(PROJ, 's2', todos, [freq[0]]);
   let j = listar(PROJ);
   ok('D-F menos de 3 sessões: pergunta', con(j, 'nunca_usado').recomendacao.startsWith('poucas sessões'), con(j, 'nunca_usado').recomendacao);
@@ -305,6 +324,82 @@ try {
   sessao(G, 'g3', [...ferramentas('dup', 600), ...leve]);
   ok('Ausente na última e leve: fora do texto, no --json', !rodar('listar', '--pasta', G).out.includes('| a1 |') && !!con(listar(G), 'a1'), '');
 
+  // ── STORY-2.11: cadastrar (gate, defeitos 1, 2 e 4)
+  {
+    const geral = path.join(CFG, '.claude.json');
+    const bin = path.join(BASE, 'bin');
+    const destino = path.join(BASE, 'destino');
+    fs.mkdirSync(bin);
+    fs.mkdirSync(destino);
+    // "claude" falso: cópia do node, que executa o arquivo "mcp" da pasta de destino
+    fs.copyFileSync(process.execPath, path.join(bin, process.platform === 'win32' ? 'claude.exe' : 'claude'));
+    const chamada = path.join(BASE, 'chamada.json');
+    const falso = (codigo) => wf(path.join(destino, 'mcp.js'), `require('fs').writeFileSync(${JSON.stringify(chamada)}, JSON.stringify(process.argv.slice(2))); console.log(process.argv.join()); console.error(process.argv.join()); process.exit(${codigo});`);
+    const cad = (...a) => {
+      const limpo = Object.fromEntries(Object.entries(env).filter(([n]) => n.toLowerCase() !== 'path' && n !== 'CLAUDE_CODE_EXECPATH'));
+      const q = spawnSync(process.execPath, [SCRIPT, 'cadastrar', ...a], { encoding: 'utf8', cwd: BASE, env: Object.assign(limpo, { PATH: bin }) });
+      return { status: q.status, out: q.stdout + q.stderr };
+    };
+    const srv = (c) => ({ mcpServers: { orb: { type: 'http', url: 'https://x', headers: { Authorization: c } } } });
+    const A = path.join(BASE, 'cliente_a');
+    const B = path.join(BASE, 'consulta');
+    falso(0);
+    for (const ruim of [`{"h":{"A":"${SEGREDO}" x}}`, `\uFEFF{"h":"${SEGREDO}"`, 'null']) {
+      wf(geral, ruim);
+      const q = cad('orb', '--pasta', destino, '--sim');
+      ok('2.11 cadastrar com arquivo inválido: falha sem expor', q.status === 1 && !q.out.includes(SEGREDO) && q.out.includes('Não consegui ler'), q.out);
+    }
+    wf(geral, '\uFEFF' + JSON.stringify({ projects: { [B]: srv(SEGREDO + 'B') } }));
+    let q = cad('orb', '--pasta', destino);
+    ok('2.11 cadastrar: prévia diz a origem e não chama o comando', q.status === 0 && q.out.includes(B) && q.out.includes('Prévia') && !q.out.includes(SEGREDO) && !fs.existsSync(chamada), q.out);
+    wf(geral, JSON.stringify({ projects: { [A]: srv(SEGREDO + 'A'), [B]: srv(SEGREDO + 'B') } }));
+    q = cad('orb', '--pasta', destino, '--sim');
+    ok('2.11 cadastrar: duas origens exigem --de', q.status === 1 && q.out.includes('--de') && !q.out.includes(SEGREDO) && !fs.existsSync(chamada), q.out);
+    q = cad('orb', '--de', B, '--pasta', destino, '--sim');
+    const args = fs.existsSync(chamada) ? JSON.parse(le(chamada)) : [];
+    ok('2.11 cadastrar: usa a credencial da origem pedida, sem exibir', q.status === 0 && args[1] === 'orb' && JSON.parse(args[2]).headers.Authorization === SEGREDO + 'B' && args.slice(3).join(' ') === '--scope local' && !q.out.includes(SEGREDO), q.out);
+    falso(3);
+    q = cad('orb', '--de', B, '--pasta', destino, '--sim');
+    ok('2.11 cadastrar: falha do comando é dita como tal', q.status === 1 && q.out.includes('código 3') && !q.out.includes('Nenhuma pasta') && !q.out.includes(SEGREDO), q.out);
+    q = cad('orb', '--de', destino, '--pasta', destino, '--sim');
+    ok('2.11 cadastrar: origem sem o conector', q.status === 1 && q.out.includes('não tem "orb"'), q.out);
+    q = cad('orb', '--pasta', A, '--sim');
+    ok('2.11 cadastrar: pasta inexistente é recusada', q.status === 1 && q.out.includes('não existe'), q.out);
+    q = spawnSync(process.execPath, [SCRIPT, 'cadastrar', 'orb', '--de', B, '--pasta', destino, '--sim'], { encoding: 'utf8', cwd: BASE, env: Object.assign({}, env, { PATH: '', Path: '', CLAUDE_CODE_EXECPATH: path.join(bin, process.platform === 'win32' ? 'claude.exe' : 'claude') }) });
+    ok('2.11 cadastrar: usa o executável informado pela sessão', q.status === 1 && (q.stdout + q.stderr).includes('código 3'), q.stdout + q.stderr);
+    fs.rmSync(chamada, { force: true });
+    for (const de of [['--de'], ['--de', ''], ['--de', '--sim']]) {
+      q = cad('orb', '--pasta', destino, '--sim', ...de);
+      ok(`2.11 cadastrar: ${JSON.stringify(de)} é recusado`, q.status === 1 && q.out.includes('Informe a pasta de origem') && !fs.existsSync(chamada), q.out);
+    }
+    q = cad('__proto__', '--pasta', destino, '--sim');
+    ok('2.11 cadastrar: __proto__ não é conector', q.status === 1 && q.out.includes('Nenhuma pasta tem'), q.out);
+    const wt = path.join(BASE, 'wt');
+    wf(path.join(wt, '.git'), `gitdir: ${A.replace(/\\/g, '/')}/.git/worktrees/wt\n`);
+    q = cad('orb', '--pasta', wt, '--sim');
+    ok('2.11 cadastrar: worktree usa o repositório principal', q.status === 0 && q.out.includes(A) && q.out.includes('Nada a fazer'), q.out);
+    const sub = path.join(BASE, 'sub');
+    wf(path.join(sub, '.git'), `gitdir: ${A.replace(/\\/g, '/')}/.git/modules/sub\n`);
+    q = cad('orb', '--de', B, '--pasta', sub);
+    ok('2.11 cadastrar: submódulo fica na própria pasta', q.status === 0 && q.out.includes(sub) && !q.out.includes('repositório inteiro'), q.out);
+    if (process.platform === 'win32') {
+      const guardado = le(geral);
+      wf(geral, JSON.stringify({ projects: { [B]: srv(SEGREDO + 'B'), [B.toUpperCase()]: srv(SEGREDO + 'C') } }));
+      q = cad('orb', '--pasta', destino, '--sim');
+      ok('2.11 cadastrar: grafias com dados diferentes são recusadas', q.status === 1 && q.out.includes('grafias') && !q.out.includes(SEGREDO), q.out);
+      wf(geral, guardado);
+    }
+    fs.mkdirSync(path.join(A, '.git'), { recursive: true });
+    fs.mkdirSync(path.join(A, 'parte'));
+    q = cad('orb', '--pasta', path.join(A, 'parte'), '--sim');
+    ok('2.11 cadastrar: reconhece o cadastro na raiz do repositório', q.status === 0 && q.out.includes('repositório inteiro') && q.out.includes('Nada a fazer'), q.out);
+    q = cad('orb', '--pasta', A, '--sim');
+    ok('2.11 cadastrar: já cadastrado, nada a fazer', q.status === 0 && q.out.includes('já está cadastrado'), q.out);
+    q = cad('outro', '--pasta', destino, '--sim');
+    ok('2.11 cadastrar: ninguém tem', q.status === 1 && q.out.includes('Nenhuma pasta tem'), q.out);
+    fs.rmSync(geral);
+  }
+
   // ── AC-14: lembrete ao Claude
   const ini = (pasta, transcript, source) => ({ hook_event_name: 'SessionStart', source: source || 'startup', session_id: 'z', cwd: pasta, transcript_path: transcript });
   const VAZIO = path.join(BASE, 'vazio');
@@ -315,6 +410,28 @@ try {
   h = hook(ini(VAZIO, registro(VAZIO, 'nova')));
   let ctx = (h.out && JSON.parse(h.out).hookSpecificOutput.additionalContext) || '';
   ok('AC-14 nomeia só o conector inteiro e o comando', ctx.includes('aqui: conector_x. ') && ctx.includes('/forge360:conectores') && !ctx.includes('ignore'), ctx);
+  ok('2.11 AC-12 diz que é economia e manda ligar sem pedir', ctx.includes('Não é proibição') && ctx.includes('ligue sem pedir') && ctx.includes('não contorne'), ctx);
+  {
+    const E = path.join(BASE, 'equipe');
+    wf(path.join(E, '.claude', 'settings.json'), JSON.stringify({ permissions: { deny: ['mcp__da_equipe', 'mcp__nos_dois'] } }));
+    wf(local(E), JSON.stringify({ permissions: { deny: ['mcp__nos_dois', 'mcp__so_local'] } }));
+    const t = JSON.parse(hook(ini(E, registro(E, 'nova'))).out).hookSpecificOutput.additionalContext;
+    ok('2.11 AC-12 regra do projeto não é oferecida para ligar', t.includes('aqui: so_local. ') && /não altere/.test(t) && ['da_equipe', 'nos_dois'].every((n) => t.split('não altere')[1].includes(n)), t);
+    const U = path.join(BASE, 'geral');
+    fs.mkdirSync(U);
+    const cfg = path.join(CFG, 'settings.json');
+    const antes = fs.existsSync(cfg) ? le(cfg) : null;
+    wf(cfg, JSON.stringify({ permissions: { deny: ['mcp__geral'] } }));
+    const g = hook(ini(U, registro(U, 'nova')));
+    ok('2.11 AC-12 regra do usuário: sem lembrete', g.status === 0 && g.out === '', g.out);
+    // Sessão aberta na própria pasta do usuário (gate, defeito 3): settings.json do projeto = o do usuário
+    const casa = path.join(BASE, 'casa');
+    wf(path.join(casa, '.claude', 'settings.json'), JSON.stringify({ permissions: { deny: ['mcp__geral'] } }));
+    const hc = spawnSync(process.execPath, [HOOK], { input: JSON.stringify(ini(casa, 'x')), encoding: 'utf8', env: Object.assign({}, env, { CLAUDE_CONFIG_DIR: path.join(casa, '.claude') }) });
+    ok('2.11 AC-12 sessão na pasta do usuário: sem lembrete', hc.status === 0 && hc.stdout === '', hc.stdout);
+    if (antes === null) fs.rmSync(cfg);
+    else wf(cfg, antes);
+  }
   ok('AC-14 sem aviso ao usuário neste caso', !JSON.parse(h.out).systemMessage, h.out);
   ok('AC-14 repete após compactar e cala em resume', hook(ini(VAZIO, 'x', 'compact')).out !== '' && hook(ini(VAZIO, 'x', 'resume')).out === '', '');
   wf(local(VAZIO), JSON.stringify({ permissions: { deny: Array.from({ length: 40 }, (_, i) => `mcp__conector_comprido_${i}`) } }));

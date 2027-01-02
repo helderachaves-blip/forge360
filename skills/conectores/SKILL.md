@@ -23,8 +23,9 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/conectores.cjs" ligar <nome> --pasta "<PASTA
 
 1. Rode `listar` e mostre a tabela. Os pesos são estimativas.
 2. Destaque o que o script recomenda desligar, com o ganho somado. Onde ele pergunta se o projeto usa o conector, pergunte.
-3. Havendo subpastas com sessão própria, ofereça `--partes`: a regra não é herdada.
-4. Proponha e espere o "sim". Não desligue nada por conta própria.
+3. Se sair ATENÇÃO de conector no nível do usuário, explique que ele pesa em todos os projetos. Tirar esse cadastro é decisão da pessoa e exige levantar antes quem usa.
+4. Havendo subpastas com sessão própria, ofereça `--partes`: a regra não é herdada.
+5. Proponha e espere o "sim". Não desligue nada por conta própria.
 
 ## Desligar
 
@@ -35,13 +36,30 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/conectores.cjs" ligar <nome> --pasta "<PASTA
 
 ## Ligar
 
-1. Pedido direto da pessoa, para uma pasta só: rode já com `--sim`.
-2. Se foi você que percebeu a falta, proponha em uma linha e espere o "sim".
-3. As ferramentas voltam na próxima mensagem da pessoa. Termine a resposta pedindo que ela mande "continue" e, então, siga a tarefa.
-4. O conector fica ligado até ser desligado. Ao terminar um uso pontual de conector pesado, ofereça desligar.
+**Desligado não é proibido.** A regra `mcp__<nome>` no `.claude/settings.local.json` da pasta só economiza contexto. Ela aparece como ferramenta negada, mas ligar por aqui é o caminho autorizado. Nunca contorne a falta com navegador, API direta, outro conector, script ou dado de memória.
+
+1. Precisou do conector, por pedido da pessoa ou porque a tarefa exige, em uma pasta só: rode já com `--sim`, sem perguntar, e avise em uma linha.
+2. As ferramentas voltam na próxima mensagem da pessoa. Termine a resposta pedindo que ela mande "continue" e, então, siga a tarefa.
+3. Ligar não autoriza gravar: criar, alterar, enviar ou apagar pelo conector segue as confirmações de sempre.
+4. Se o script disser que a regra está em outro arquivo, ou se o conector não estiver cadastrado na pasta, pare e avise a pessoa.
+5. O conector fica ligado até ser desligado. Ao terminar um uso pontual de conector pesado, ofereça desligar.
+
+Para **proibir** de verdade um conector, a regra vai no `settings.json` do projeto ou do usuário: a `/conectores` não desfaz essas.
+
+## Cadastrar em um projeto
+
+Para demanda nova em pasta que não tem o conector, quando outra pasta já tem. **Sempre com o "sim"**, dizendo a pasta. O cadastro é pessoal (`~/.claude.json`), não grava nada no projeto e vale para o repositório git inteiro; fora de repositório, só para a pasta exata.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/conectores.cjs" cadastrar <nome> --pasta "<PASTA>"
+```
+
+Sem `--sim`, mostra a prévia com a pasta de origem da credencial: confirme as duas com a pessoa antes de aplicar. Se mais de uma pasta tiver o conector, pergunte qual usar e informe em `--de "<ORIGEM>"`; a credencial de um cliente não vai para outro. Não leia nem mostre o `.claude.json`: ele guarda chaves.
+
+O conector aparece na próxima sessão aberta ali. Ao encerrar o trabalho, com o "sim", retire na mesma pasta: `claude mcp remove <nome> --scope local`.
 
 ## Limites
 
 - A mudança vale para todas as sessões abertas na mesma pasta.
 - Regra em outro arquivo (projeto ou usuário): o script informa qual; não o altere.
-- Não remova conectores nem mexa em autenticação ou na conta.
+- Fora do "Cadastrar em um projeto", não remova conectores nem mexa em autenticação ou na conta.
